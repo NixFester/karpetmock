@@ -1,0 +1,11 @@
+# Local MCP & Environment Secrets (NEVER commit API keys)
+.vscode/
+.vscode/mcp.json
+.env
+.env.*
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

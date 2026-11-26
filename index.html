@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Nusantara Karpet — Katalog Karpet Masjid, Permadani & Custom Ukuran</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body>
+  <!-- Header Navigasi -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brand-home-link">
+        <span class="brand-mark" aria-hidden="true">NK</span>
+        <span class="brand-text">
+          <strong id="header-brand-name">Nusantara Karpet</strong>
+          <small id="header-brand-city">Jabodetabek & Seluruh Indonesia</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="storefront-nav" aria-label="Navigasi Utama">
+        <a href="#katalog">Katalog</a>
+        <a href="#bantu-pilih">Bantu Pilih</a>
+        <a href="#portofolio">Hasil Pemasangan</a>
+        <a href="#showroom">Showroom</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-admin-toggle" id="toggle-mode-btn">
+          Mode Admin (Demo)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================================================================ -->
+  <!-- TAMPILAN TOKO (STOREFRONT)                                        -->
+  <!-- ================================================================ -->
+  <main id="storefront-view">
+    <!-- Hero Section -->
+    <section id="top" class="hero-section">
+      <div class="container">
+        <div class="hero-stage">
+          <div class="hero-bg" aria-hidden="true">
+            <img src="./assets/hero-showroom.webp"
+              alt="Ruang tamu rumah Indonesia dengan Permadani Moderno Abu-Emas di atas lantai granit" width="1536"
+              height="1024" />
+          </div>
+
+          <div class="hero-copy">
+            <span class="eyebrow">Galeri Karpet Indonesia • Harga Jelas & Bisa Custom</span>
+            <h1>Karpet Masjid, Permadani & Kantor Dengan Harga Fix Transparan</h1>
+            <p class="hero-lead">
+              Pilih motif langsung dari katalog, hitung otomatis kebutuhan ukuran ruangan Anda, cetak
+              nota harga pasti, dan lanjutkan pesan langsung ke WhatsApp admin toko.
+            </p>
+            <div class="hero-cta">
+              <a href="#katalog" class="btn btn-brass">Lihat Katalog Karpet</a>
+              <a href="#bantu-pilih" class="btn btn-glass">Bantu Pilih Karpet</a>
+            </div>
+            <ul class="trust-strip">
+              <li>
+                <strong>Harga Fix Otomatis</strong>
+                <span>Hitung m² & obras tanpa tebak-tebakan</span>
+              </li>
+              <li>
+                <strong>Bisa Potong Custom</strong>
+                <span>Sesuai ukuran ruang tamu & saf masjid</span>
+              </li>
+              <li>
+                <strong>Langsung Masuk WA</strong>
+                <span>Nota rapi langsung terhubung ke admin</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="hero-caption">
+            <span>Terpasang: Permadani Moderno Abu-Emas • Lantai Granit 60×60</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Katalog Produk -->
+    <section id="katalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Koleksi Siap Kirim & Custom</span>
+            <h2>Katalog Karpet Pilihan</h2>
+            <p class="section-desc">
+              Klik karpet mana saja untuk melihat spesifikasi bahan, memilih ukuran standar atau
+              custom meteran, lalu buat nota pesanan WhatsApp.
+            </p>
+          </div>
+          <div class="search-box">
+            <label for="catalog-search" class="sr-only">Cari karpet</label>
+            <input type="search" id="catalog-search"
+              placeholder="Cari karpet (misal: masjid, bulu, kantor, persia)..." />
+          </div>
+        </div>
+
+        <div class="category-pills" id="category-pills" role="tablist" aria-label="Kategori Karpet"></div>
+
+        <div class="product-grid" id="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- Bantu Pilih Karpet (Zero-API Guided Helper) -->
+    <section id="bantu-pilih" class="section section-alt">
+      <div class="container">
+        <div class="advisor-shell">
+          <div class="advisor-head">
+            <span class="eyebrow">Panduan Cepat Pembeli</span>
+            <h2>Bingung Pilih Karpet? Kami Bantu Arahkan</h2>
+            <p>
+              Jawab 3 pilihan singkat di bawah ini untuk langsung menemukan karpet yang paling
+              cocok, atau kirim ringkasan kebutuhan Anda ke WhatsApp admin kami.
+            </p>
+          </div>
+
+          <div class="advisor-steps">
+            <div class="advisor-group">
+              <h3>1. Untuk ruangan apa?</h3>
+              <div class="choice-row" data-step="room">
+                <button type="button" class="choice-btn active" data-value="masjid">
+                  Masjid / Musholla
+                </button>
+                <button type="button" class="choice-btn" data-value="rumah">
+                  Ruang Tamu / Keluarga
+                </button>
+                <button type="button" class="choice-btn" data-value="kantor">
+                  Kantor / Ruang Rapat
+                </button>
+                <button type="button" class="choice-btn" data-value="custom">
+                  Aula / Hotel / Acara
+                </button>
+              </div>
+            </div>
+
+            <div class="advisor-group">
+              <h3>2. Perkiraan luas ruangan?</h3>
+              <div class="choice-row" data-step="size">
+                <button type="button" class="choice-btn" data-value="kecil">
+                  Kecil (&lt; 6 m²)
+                </button>
+                <button type="button" class="choice-btn active" data-value="sedang">
+                  Sedang (6 – 20 m²)
+                </button>
+                <button type="button" class="choice-btn" data-value="besar">
+                  Luas (&gt; 20 m²)
+                </button>
+              </div>
+            </div>
+
+            <div class="advisor-group">
+              <h3>3. Prioritas pilihan?</h3>
+              <div class="choice-row" data-step="budget">
+                <button type="button" class="choice-btn" data-value="ekonomis">
+                  Harga Ekonomis
+                </button>
+                <button type="button" class="choice-btn active" data-value="nyaman">
+                  Nyaman & Tebal
+                </button>
+                <button type="button" class="choice-btn" data-value="premium">
+                  Kualitas Premium
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="advisor-result">
+            <div class="advisor-result-head">
+              <div>
+                <strong>Rekomendasi yang Paling Cocok:</strong>
+                <span id="advisor-summary-text"></span>
+              </div>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" id="advisor-wa-btn">
+                Kirim Konsultasi ke WhatsApp
+              </a>
+            </div>
+            <div class="advisor-cards" id="advisor-cards"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hasil Pemasangan (Portfolio) -->
+    <section id="portofolio" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Portofolio Lapangan</span>
+            <h2>Hasil Pemasangan Nyata</h2>
+            <p class="section-desc">
+              Dari masjid hingga ruang rapat kantor, setiap sambungan dan pinggiran karpet
+              dikerjakan oleh tim pasang berpengalaman.
+            </p>
+          </div>
+        </div>
+
+        <div class="portfolio-grid" id="portfolio-grid"></div>
+      </div>
+    </section>
+
+    <!-- Kualitas Bahan & Showroom -->
+    <section id="showroom" class="section section-alt">
+      <div class="container">
+        <div class="showroom-grid">
+          <article class="feature-card feature-card--warm">
+            <div class="feature-media">
+              <img src="./assets/prod-custom-hotel.webp"
+                alt="Detail ketebalan gulungan karpet roll dan jahitan pinggir rapi" width="1024" height="1024"
+                loading="lazy" />
+            </div>
+            <div class="feature-body">
+              <span class="eyebrow">Kualitas & Pengerjaan</span>
+              <h3>Ketebalan Padat & Obras Keliling Rapi</h3>
+              <p>
+                Setiap potongan karpet custom diselesaikan dengan jahitan obras pinggir yang rapat
+                agar benang tidak mudah terurai, plus opsi lapisan antislip agar aman di lantai
+                granit atau keramik.
+              </p>
+            </div>
+          </article>
+
+          <article class="feature-card feature-card--emerald">
+            <div class="feature-media">
+              <img src="./assets/banner-showroom-rolls.webp"
+                alt="Showroom stok gulungan karpet masjid dan permadani siap kirim" width="1536" height="1024"
+                loading="lazy" />
+            </div>
+            <div class="feature-body">
+              <span class="eyebrow">Stok Gudang & Survey Lokasi</span>
+              <h3>Stok Roll Siap Kirim & Layanan Ukur ke Tempat</h3>
+              <p id="showroom-info-text">
+                Tersedia stok roll masjid, permadani klasik, dan carpet tile kantor. Hubungi admin
+                kami untuk cek sampel bahan atau jadwalkan ukur ruangan.
+              </p>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-brass" id="showroom-wa-btn">
+                Chat Admin Showroom via WhatsApp
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================ -->
+  <!-- MODE ADMIN PEMILIK TOKO (DEMO)                                   -->
+  <!-- ================================================================ -->
+  <main id="admin-view" class="admin-view hidden" aria-label="Dashboard Pemilik Toko">
+    <div class="container">
+      <div class="admin-banner">
+        <div>
+          <span class="eyebrow">Simulasi Tampilan Pemilik Toko</span>
+          <h1>Kelola Pesanan & Harga Karpet Sendiri</h1>
+          <p>
+            Setiap pesanan yang dibuat pembeli di toko akan langsung masuk ke daftar di bawah.
+            Anda juga dapat mengubah harga atau status stok karpet secara langsung tanpa coding.
+          </p>
+        </div>
+        <div class="admin-banner-actions">
+          <button type="button" class="btn btn-outline" id="back-to-store-btn">
+            ← Kembali ke Tampilan Toko
+          </button>
+          <button type="button" class="btn btn-danger-outline" id="reset-demo-btn">
+            Reset Data Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Angka Sederhana -->
+      <div class="admin-stats" id="admin-stats"></div>
+
+      <!-- 2 Tab Operasional Toko -->
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab-btn active" data-admin-tab="orders" id="tab-btn-orders">
+          Pesanan Masuk
+        </button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="products" id="tab-btn-products">
+          Atur Produk & Harga
+        </button>
+      </div>
+
+      <!-- Tab 1: Pesanan Masuk -->
+      <section id="admin-panel-orders" class="admin-panel">
+        <div class="panel-head">
+          <h2>Daftar Pesanan & Nota Harga Fix</h2>
+          <p>Ubah status pesanan setelah pembeli menghubungi WhatsApp Anda.</p>
+        </div>
+        <div class="orders-list" id="admin-orders-list"></div>
+      </section>
+
+      <!-- Tab 2: Atur Produk & Harga -->
+      <section id="admin-panel-products" class="admin-panel hidden">
+        <div class="panel-head">
+          <h2>Ubah Nama, Harga per m² & Status Stok</h2>
+          <p>Perubahan yang Anda simpan langsung memperbarui harga di halaman toko.</p>
+        </div>
+        <div class="admin-products-list" id="admin-products-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong id="footer-brand-name">Nusantara Karpet</strong>
+        <p id="footer-tagline">Galeri Karpet Masjid, Permadani, Kantor & Custom Meteran</p>
+      </div>
+      <div class="footer-actions">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" id="footer-wa-btn">
+          WhatsApp Admin
+        </a>
+        <button type="button" class="btn btn-link" id="footer-admin-btn">
+          Buka Mode Admin (Demo)
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================================ -->
+  <!-- MODAL 1: DETAIL PRODUK & KALKULATOR HARGA FIX                    -->
+  <!-- ================================================================ -->
+  <div class="modal-backdrop hidden" id="calculator-modal" role="dialog" aria-modal="true"
+    aria-labelledby="calc-product-name">
+    <div class="modal-card modal-calc">
+      <button type="button" class="modal-close" id="close-calc-modal" aria-label="Tutup">
+        ×
+      </button>
+
+      <div class="calc-layout">
+        <div class="calc-preview">
+          <img id="calc-product-img" src="./assets/prod-masjid-emerald.webp" alt="" />
+          <div class="calc-specs">
+            <span class="badge" id="calc-product-badge"></span>
+            <h2 id="calc-product-name"></h2>
+            <p id="calc-product-desc" class="calc-desc"></p>
+            <dl class="spec-list">
+              <div>
+                <dt>Ketebalan</dt>
+                <dd id="calc-spec-thickness"></dd>
+              </div>
+              <div>
+                <dt>Bahan</dt>
+                <dd id="calc-spec-material"></dd>
+              </div>
+              <div>
+                <dt>Keterangan</dt>
+                <dd id="calc-spec-origin"></dd>
+              </div>
+              <div>
+                <dt>Harga Dasar</dt>
+                <dd id="calc-spec-price"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <form class="calc-form" id="calc-form">
+          <div class="form-section">
+            <label class="form-label">Pilih Cara Hitung Ukuran</label>
+            <div class="segmented" role="group" aria-label="Mode Ukuran">
+              <button type="button" class="seg-btn active" id="mode-standard-btn">
+                Ukuran Standar
+              </button>
+              <button type="button" class="seg-btn" id="mode-custom-btn">
+                Ukuran Custom (m²)
+              </button>
+            </div>
+          </div>
+
+          <!-- Preset Ukuran Standar -->
+          <div class="form-section" id="standard-size-group">
+            <label class="form-label">Pilih Ukuran / Paket</label>
+            <div class="size-pills" id="standard-size-pills"></div>
+          </div>
+
+          <!-- Input Ukuran Custom -->
+          <div class="form-section hidden" id="custom-size-group">
+            <label class="form-label">Masukkan Ukuran Ruangan / Karpet (dalam Meter)</label>
+            <div class="two-col">
+              <div>
+                <label for="custom-width" class="sub-label">Lebar (meter)</label>
+                <input type="number" id="custom-width" min="0.5" max="50" step="0.1" value="2.0" />
+              </div>
+              <div>
+                <label for="custom-length" class="sub-label">Panjang (meter)</label>
+                <input type="number" id="custom-length" min="0.5" max="100" step="0.1" value="3.0" />
+              </div>
+            </div>
+            <p class="helper-note" id="custom-area-readout">Luas terhitung: 6,00 m²</p>
+          </div>
+
+          <!-- Layanan Tambahan -->
+          <div class="form-section">
+            <label class="form-label">Tambahan Layanan (Opsional)</label>
+            <div class="addons-list" id="calc-addons-list"></div>
+          </div>
+
+          <!-- Jumlah & Nama Pemesan -->
+          <div class="form-section two-col">
+            <div>
+              <label for="calc-qty" class="form-label">Jumlah (Roll / Lembar / Unit)</label>
+              <div class="qty-stepper">
+                <button type="button" id="qty-minus" aria-label="Kurangi jumlah">−</button>
+                <input type="number" id="calc-qty" min="1" max="100" value="1" />
+                <button type="button" id="qty-plus" aria-label="Tambah jumlah">+</button>
+              </div>
+            </div>
+            <div>
+              <label for="buyer-name" class="form-label">Nama / Masjid / Kantor (Opsional)</label>
+              <input type="text" id="buyer-name" placeholder="Contoh: Ibu Dewi / DKM Al-Falah" />
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label for="buyer-city" class="form-label">Kota / Area Pengiriman (Opsional)</label>
+            <input type="text" id="buyer-city" placeholder="Contoh: Bekasi Selatan" />
+          </div>
+
+          <!-- Ringkasan Harga Fix -->
+          <div class="price-summary-box">
+            <div class="price-row">
+              <span>Harga Karpet (<span id="summary-area-label"></span>)</span>
+              <strong id="summary-base-price">Rp 0</strong>
+            </div>
+            <div class="price-row">
+              <span>Layanan Tambahan</span>
+              <strong id="summary-addons-price">Rp 0</strong>
+            </div>
+            <div class="price-total-row">
+              <span>Total Harga Fix</span>
+              <strong id="summary-total-price">Rp 0</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            Buat Nota Harga Fix & Pesan via WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- MODAL 2: NOTA PESANAN HARGA FIX + REDIRECT WHATSAPP              -->
+  <!-- ================================================================ -->
+  <div class="modal-backdrop hidden" id="nota-modal" role="dialog" aria-modal="true" aria-labelledby="nota-title">
+    <div class="modal-card modal-nota">
+      <button type="button" class="modal-close no-print" id="close-nota-modal" aria-label="Tutup">
+        ×
+      </button>
+
+      <div id="nota-print-area" class="nota-sheet">
+        <div class="nota-header">
+          <div>
+            <strong class="nota-brand" id="nota-brand-name">Nusantara Karpet</strong>
+            <p class="nota-sub" id="nota-brand-city">Jabodetabek & Kirim Seluruh Indonesia</p>
+          </div>
+          <div class="nota-id-box">
+            <span class="nota-tag">NOTA HARGA FIX</span>
+            <strong id="nota-order-id">INV-KRP-001</strong>
+            <small id="nota-timestamp"></small>
+          </div>
+        </div>
+
+        <div class="nota-customer">
+          <div>
+            <span>Pemesan:</span>
+            <strong id="nota-customer-name"></strong>
+          </div>
+          <div>
+            <span>Lokasi:</span>
+            <strong id="nota-customer-city"></strong>
+          </div>
+        </div>
+
+        <table class="nota-table">
+          <thead>
+            <tr>
+              <th>Keterangan Pesanan</th>
+              <th class="text-right">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong id="nota-product-name"></strong>
+                <div class="nota-detail-line" id="nota-dimensions"></div>
+              </td>
+              <td class="text-right" id="nota-base-amount"></td>
+            </tr>
+            <tr id="nota-addons-row">
+              <td>
+                <strong>Layanan Tambahan</strong>
+                <div class="nota-detail-line" id="nota-addons-text"></div>
+              </td>
+              <td class="text-right" id="nota-addons-amount"></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Total Harga Fix</th>
+              <th class="text-right nota-grand-total" id="nota-total-amount"></th>
+            </tr>
+          </tfoot>
+        </table>
+
+        <p class="nota-footnote">
+          Nota ini berlaku sebagai rincian harga pasti sebelum konfirmasi jadwal kirim atau
+          survey lokasi via WhatsApp.
+        </p>
+      </div>
+
+      <div class="nota-saved-notice no-print" id="nota-saved-notice">
+        ✓ Pesanan ini otomatis tercatat di <strong>Mode Admin → Pesanan Masuk</strong>.
+      </div>
+
+      <div class="nota-actions no-print">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" id="nota-wa-link">
+          Kirim Pesanan ke WhatsApp
+        </a>
+        <button type="button" class="btn btn-outline" id="print-nota-btn">
+          Cetak / Simpan Nota PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+
+</html>
