@@ -191,7 +191,7 @@
 
 <!-- Preview Nota Modal -->
 <div id="nota-preview-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE3F2] space-y-4">
+    <div data-modal-panel class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE3F2] space-y-4">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <img src="{{ asset('images/logo.jpg') }}" alt="Marhaba Karpet" class="h-9 w-9 rounded-lg" />

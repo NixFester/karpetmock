@@ -1,6 +1,6 @@
 <!-- Modal / Mobile Bottom-Sheet Kalkulator Harga Fix -->
 <div id="calc-modal" class="no-print fixed inset-0 z-50 hidden flex items-end md:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 md:p-4" role="dialog" aria-modal="true" aria-labelledby="calc-product-name">
-    <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-white shadow-2xl border border-[#DCE3F2]">
+    <div data-modal-panel class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-white shadow-2xl border border-[#DCE3F2]">
         <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3 backdrop-blur-xs">
             <span class="inline-flex items-center rounded-full bg-[#F0F4FF] px-3 py-1 text-xs font-bold text-[#0D25C9]">Kalkulator Harga Fix & Nota</span>
             <button type="button" id="close-calc-modal" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-lg font-bold text-slate-700 hover:bg-slate-200 cursor-pointer" aria-label="Tutup">×</button>
@@ -135,7 +135,7 @@
 
 <!-- Modal Preview Nota Setelah Submit -->
 <div id="nota-preview-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE3F2] space-y-4">
+    <div data-modal-panel class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE3F2] space-y-4">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <img src="{{ asset('images/logo.jpg') }}" alt="Marhaba Karpet" class="h-9 w-9 rounded-lg" />

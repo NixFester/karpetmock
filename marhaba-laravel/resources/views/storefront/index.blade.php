@@ -41,38 +41,91 @@
 
 <script id="marhaba-store-data" type="application/json">{!! json_encode($storePayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 
+<!-- LUXURY ATELIER SILK-CURTAIN INTRO (HOMEPAGE ONLY, 1x PER SESSION OR ?intro=1) -->
+<div id="mk-intro-curtain" class="no-print fixed inset-0 z-[60] flex items-center justify-center overflow-hidden select-none cursor-pointer" aria-hidden="true">
+    <div data-intro-left class="intro-gpu-layer absolute inset-y-0 left-0 w-1/2 bg-[#04081E] border-r border-[#D6B26E]/25"></div>
+    <div data-intro-right class="intro-gpu-layer absolute inset-y-0 right-0 w-1/2 bg-[#04081E] border-l border-[#D6B26E]/25"></div>
+    <div data-intro-chrome class="intro-atelier-glow intro-gpu-layer absolute inset-0 pointer-events-none"></div>
+    <div data-intro-seam class="intro-gpu-layer absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#D6B26E]/55 to-transparent pointer-events-none"></div>
+
+    <!-- Subtle Champagne-Gold Atelier Corner Framing -->
+    <div data-intro-chrome class="intro-gpu-layer pointer-events-none absolute inset-5 sm:inset-8 border border-[#D6B26E]/20 rounded-3xl"></div>
+
+    <!-- Centered Brand Crest -->
+    <div data-intro-center class="intro-gpu-layer relative z-10 flex flex-col items-center text-center px-6 max-w-md">
+        <div data-intro-logo class="intro-gpu-layer relative p-1.5 rounded-full ring-1 ring-[#D6B26E]/50 bg-[#04081E]">
+            <img src="{{ asset('images/logo.jpg') }}" alt="Marhaba Karpet" class="h-16 w-16 sm:h-20 sm:w-20 rounded-full object-cover ring-1 ring-white/25" />
+        </div>
+
+        <div class="mt-5 overflow-hidden py-1">
+            <div data-intro-title class="intro-gpu-layer font-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+                {{ $settings['store_name'] ?? 'Marhaba Karpet' }}
+            </div>
+        </div>
+
+        <div data-intro-rule class="intro-gpu-layer mt-2.5 h-px w-48 sm:w-64 origin-center intro-gold-hairline"></div>
+
+        <div data-intro-sub class="intro-gpu-layer mt-3.5 space-y-1.5">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] text-[#E8CF96]">
+                Oriental Rugs &amp; Carpets • Binaan Al-Barkat
+            </div>
+            <div class="text-[10px] uppercase tracking-[0.22em] text-slate-400">
+                Tanah Abang • Jakarta Pusat
+            </div>
+        </div>
+
+        <div data-intro-hint class="intro-gpu-layer mt-7 text-[10px] uppercase tracking-[0.2em] text-slate-500">
+            Ketuk layar untuk lewati
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        var el = document.getElementById('mk-intro-curtain');
+        if (!el) return;
+        var force = new URLSearchParams(window.location.search).get('intro') === '1';
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen = false;
+        try { seen = sessionStorage.getItem('mk_intro_seen') === '1'; } catch (e) {}
+        if (reduced || (seen && !force)) {
+            el.style.display = 'none';
+        }
+    })();
+</script>
+
 <!-- 1. MODERN ARCHITECTURAL HERO -->
 <section id="top" class="mx-auto max-w-6xl px-3 sm:px-4 pt-3 sm:pt-5">
     <div class="relative overflow-hidden rounded-[28px] sm:rounded-[36px] bg-[#050A24] text-white shadow-[0_24px_60px_-20px_rgba(5,10,36,0.55)]">
         <!-- Full-bleed Showroom Backdrop + Cinematic Scrim -->
         <img src="{{ asset('images/ig/DRgl__akpe0_1.jpg') }}"
              alt="Showroom Marhaba Karpet Tanah Abang"
-             class="absolute inset-0 h-full w-full object-cover object-center opacity-35 scale-105" />
+             data-hero-bg
+             class="intro-gpu-layer absolute inset-0 h-full w-full object-cover object-center opacity-35 scale-105" />
         <div class="absolute inset-0 bg-gradient-to-b from-[#050A24]/90 via-[#050A24]/82 to-[#050A24]/95 lg:bg-gradient-to-r lg:from-[#050A24]/95 lg:via-[#050A24]/82 lg:to-[#050A24]/45"></div>
         <div class="hero-radial-glow absolute inset-0 pointer-events-none"></div>
 
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center px-5 py-8 sm:p-10 lg:p-12">
             <!-- Left Editorial Copy -->
             <div class="lg:col-span-7 space-y-5">
-                <div class="inline-flex items-center gap-2 rounded-full glass-surface px-3.5 py-1.5 text-[11px] font-semibold text-blue-100">
+                <div data-hero-stagger class="inline-flex items-center gap-2 rounded-full glass-surface px-3.5 py-1.5 text-[11px] font-semibold text-blue-100">
                     <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>Binaan Al-Barkat • Buka Setiap Hari 06.00 – 20.00 WIB</span>
                 </div>
 
-                <h1 class="font-display text-[2rem] sm:text-5xl lg:text-[3.25rem] font-extrabold leading-[1.07] tracking-tight">
+                <h1 data-hero-stagger class="font-display text-[2rem] sm:text-5xl lg:text-[3.25rem] font-extrabold leading-[1.07] tracking-tight">
                     <span class="text-white">{{ $settings['store_name'] ?? 'Marhaba Karpet' }}.</span>
                     <span class="block mt-1 text-blue-200/90 font-bold text-[1.45rem] sm:text-[2.15rem] lg:text-[2.35rem] leading-tight">
                         Supplier Reseller, Karpet Masjid &amp; Kantor.
                     </span>
                 </h1>
 
-                <p class="text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-xl">
+                <p data-hero-stagger class="text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-xl">
                     {{ $settings['store_profile'] ?? 'Kami binaan Al-Barkat dan khusus untuk yang mau jual lagi (reseller) serta produk berkualitas karpet masjid, kantor, dan permadani.' }}
                 </p>
 
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                <div data-hero-stagger class="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
                     <a href="#katalog"
-                       class="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-extrabold text-[#050A24] shadow-lg hover:bg-blue-50 transition">
+                       class="btn-shimmer inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-extrabold text-[#050A24] shadow-lg hover:bg-blue-50 transition">
                         <span>Jelajahi Koleksi</span>
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                     </a>
@@ -88,22 +141,22 @@
             <!-- Right Asymmetric Editorial Bento Collage -->
             <div class="lg:col-span-5">
                 <div class="grid grid-cols-2 gap-3 items-end">
-                    <div class="relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-xl aspect-[3/4]">
-                        <img src="{{ asset('images/ig/DZT4AZsx_el_1.jpg') }}" alt="Karpet Masjid Turki Marhaba Karpet" class="h-full w-full object-cover" />
-                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050A24]/95 via-[#050A24]/40 to-transparent p-3">
-                            <span class="inline-block rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-white">Karpet Masjid Turki</span>
+                    <div data-hero-card data-hero-float="1" class="intro-gpu-layer group relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-xl aspect-[3/4]">
+                        <img src="{{ asset('images/ig/DZT4AZsx_el_1.jpg') }}" alt="Karpet Masjid Turki Marhaba Karpet" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050A24]/95 via-[#050A24]/45 to-transparent p-3">
+                            <span class="inline-block rounded-full bg-[#050A24]/85 border border-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white">Karpet Masjid Turki</span>
                         </div>
                     </div>
 
                     <div class="space-y-3">
-                        <div class="relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-xl aspect-[4/4]">
-                            <img src="{{ asset('images/ig/DgL6ailTKVb_1.webp') }}" alt="Permadani Persia Impor Marhaba Karpet" class="h-full w-full object-cover" />
-                            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050A24]/95 via-[#050A24]/40 to-transparent p-3">
-                                <span class="inline-block rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-white">Permadani Impor</span>
+                        <div data-hero-card data-hero-float="2" class="intro-gpu-layer group relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-xl aspect-[4/4]">
+                            <img src="{{ asset('images/ig/DgL6ailTKVb_1.webp') }}" alt="Permadani Persia Impor Marhaba Karpet" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050A24]/95 via-[#050A24]/45 to-transparent p-3">
+                                <span class="inline-block rounded-full bg-[#050A24]/85 border border-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white">Permadani Impor</span>
                             </div>
                         </div>
 
-                        <div class="glass-surface rounded-2xl p-3.5 text-xs space-y-1">
+                        <div data-hero-card data-hero-float="3" class="intro-gpu-layer rounded-2xl bg-[#0B143D]/90 border border-[#D6B26E]/30 p-3.5 text-xs space-y-1 shadow-lg">
                             <div class="flex items-center justify-between">
                                 <span class="font-extrabold text-[#F6D37A]">FREE ONGKIR</span>
                                 <img src="{{ asset('images/logo.jpg') }}" alt="MK" class="h-6 w-6 rounded-md ring-1 ring-white/25" />
@@ -118,8 +171,8 @@
     </div>
 
     <!-- Minimalist Architectural Trust Strip -->
-    <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80 shadow-xs">
-        <div class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
+    <div data-reveal-group class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80 shadow-xs">
+        <div data-reveal-item class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F0F4FF] text-[#0000FE]">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9Z"/></svg>
             </div>
@@ -129,7 +182,7 @@
             </div>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
+        <div data-reveal-item class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
@@ -139,7 +192,7 @@
             </div>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
+        <div data-reveal-item class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F0F4FF] text-[#0000FE]">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>
             </div>
@@ -149,7 +202,7 @@
             </div>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
+        <div data-reveal-item class="bg-white p-3.5 sm:p-4 flex items-start gap-3">
             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FDF8EC] text-[#9A6E1B]">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
             </div>
@@ -163,7 +216,7 @@
 
 <!-- 2. KATALOG PRODUK + TOGGLE ECER VS RESELLER -->
 <section id="katalog" class="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
             <span class="text-[11px] font-bold uppercase tracking-widest text-[#0000FE]">Katalog Resmi • Foto Real Showroom</span>
             <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#050A24] mt-1">Koleksi Karpet Masjid, Kantor &amp; Permadani</h2>
@@ -275,7 +328,7 @@
 
 <!-- 3. PROGRAM RESELLER & GROSIR BINAAN AL-BARKAT (NO ADMIN/LOGIN LINKS) -->
 <section id="reseller" class="mx-auto max-w-6xl px-4 py-4">
-    <div class="relative overflow-hidden rounded-[28px] sm:rounded-[34px] bg-[#050A24] p-6 sm:p-10 text-white shadow-xl">
+    <div data-reveal class="relative overflow-hidden rounded-[28px] sm:rounded-[34px] bg-[#050A24] p-6 sm:p-10 text-white shadow-xl">
         <div class="hero-radial-glow absolute inset-0 pointer-events-none"></div>
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-8 space-y-4">
@@ -289,16 +342,16 @@
                     Dapatkan harga grosir langsung dari showroom pusat Tanah Abang untuk dijual kembali ke masjid, kantor, maupun pembeli rumah tangga di kota Anda. Didukung stok impor Turki &amp; Persia siap kirim dan layanan <strong class="text-white">Free Ongkir Seluruh Indonesia</strong>.
                 </p>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
-                    <div class="glass-surface rounded-2xl p-4 space-y-1">
+                <div data-reveal-group class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+                    <div data-reveal-item class="glass-surface rounded-2xl p-4 space-y-1">
                         <div class="font-extrabold text-[#F6D37A]">Margin Jual Lagi</div>
                         <p class="text-slate-300 leading-relaxed">Harga grosir khusus mitra reseller binaan Al-Barkat.</p>
                     </div>
-                    <div class="glass-surface rounded-2xl p-4 space-y-1">
+                    <div data-reveal-item class="glass-surface rounded-2xl p-4 space-y-1">
                         <div class="font-extrabold text-[#F6D37A]">Gratis Obras &amp; Pasang</div>
                         <p class="text-slate-300 leading-relaxed">Free antar sampel, obras keliling, setting &amp; sajadah imam.</p>
                     </div>
-                    <div class="glass-surface rounded-2xl p-4 space-y-1">
+                    <div data-reveal-item class="glass-surface rounded-2xl p-4 space-y-1">
                         <div class="font-extrabold text-[#F6D37A]">Free Ongkir Indonesia</div>
                         <p class="text-slate-300 leading-relaxed">Pengiriman aman ke seluruh provinsi tanpa biaya kirim.</p>
                     </div>
@@ -308,7 +361,7 @@
             <div class="lg:col-span-4 flex flex-col gap-3">
                 <a href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode('Halo Admin Marhaba Karpet (Binaan Al-Barkat), saya mau daftar jadi reseller / minta pricelist grosir untuk jual lagi.') }}"
                    target="_blank" rel="noopener noreferrer"
-                   class="flex items-center justify-center rounded-full bg-[#168A45] py-3.5 px-6 text-sm font-extrabold text-white shadow-lg hover:bg-[#116E36] transition">
+                   class="cta-pulse-wa flex items-center justify-center rounded-full bg-[#168A45] py-3.5 px-6 text-sm font-extrabold text-white shadow-lg hover:bg-[#116E36] transition">
                     Daftar Reseller via WhatsApp
                 </a>
                 <a href="#bantu-pilih"
@@ -322,7 +375,7 @@
 
 <!-- 4. BANTU PILIH KARPET (ZERO-API SMART HELPER) -->
 <section id="bantu-pilih" class="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-    <div class="rounded-[28px] border border-slate-200/80 bg-white p-5 sm:p-8 shadow-xs space-y-6">
+    <div data-reveal class="rounded-[28px] border border-slate-200/80 bg-white p-5 sm:p-8 shadow-xs space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
                 <span class="text-[11px] font-bold uppercase tracking-widest text-[#0000FE]">Panduan Cepat 3 Langkah</span>
@@ -382,9 +435,9 @@
     <div>
         <span class="text-[11px] font-bold uppercase tracking-widest text-[#0000FE]">Portofolio Lapangan</span>
         <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#050A24] mt-1">Hasil Pemasangan &amp; Gudang Tanah Abang</h2>
-        <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div data-reveal-group class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
             @foreach($portfolioItems as $item)
-                <article class="card-modern overflow-hidden rounded-2xl">
+                <article data-reveal-item class="card-modern overflow-hidden rounded-2xl">
                     <img src="{{ asset($item->image_path) }}" alt="{{ $item->title }}" class="h-48 w-full object-cover" loading="lazy" />
                     <div class="p-4">
                         <span class="inline-block rounded-full bg-[#F0F4FF] px-2.5 py-0.5 text-[10px] font-bold text-[#0D25C9]">{{ $item->category_label }}</span>
@@ -408,9 +461,10 @@
             </a>
         </div>
 
-        <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div data-reveal-group class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             @foreach($instagramPosts as $post)
                 <a href="{{ $post->url }}" target="_blank" rel="noopener noreferrer"
+                   data-reveal-item
                    class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
                     <img src="{{ asset($post->image_path) }}" alt="Instagram {{ $igHandle }} {{ $post->shortcode }}" class="aspect-square w-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" />
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050A24]/90 via-[#050A24]/30 to-transparent p-3 text-white">
@@ -425,7 +479,7 @@
 <!-- 6. SHOWROOM TUNGGAL & GOOGLE MAPS EMBED -->
 <section id="showroom" class="mx-auto max-w-6xl px-4 py-10">
     <div class="rounded-[28px] border border-slate-200/80 bg-white p-5 sm:p-8 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-5 space-y-4">
+        <div data-reveal class="lg:col-span-5 space-y-4">
             <span class="inline-block rounded-full bg-[#F0F4FF] px-3 py-1 text-[11px] font-extrabold text-[#0D25C9]">
                 {{ $settings['branch_policy'] ?? 'Hanya 1 Showroom Pusat (Tidak Buka Cabang Lain)' }}
             </span>
@@ -468,7 +522,7 @@
             </div>
         </div>
 
-        <div class="lg:col-span-7">
+        <div data-reveal class="lg:col-span-7">
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-xs">
                 <iframe
                     src="{{ $gmapsUrl }}"

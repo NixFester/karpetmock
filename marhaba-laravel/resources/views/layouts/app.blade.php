@@ -24,6 +24,7 @@
 </head>
 
 <body class="pb-24 md:pb-0 selection:bg-[#0000FE] selection:text-white">
+    <div id="scroll-progress-bar" class="no-print fixed top-0 left-0 z-50 h-[2.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#0000FE] via-[#3B82F6] to-[#C99A3B] pointer-events-none"></div>
     @php
         $storeName = $settings['store_name'] ?? 'Marhaba Karpet';
         $waNumber = preg_replace('/\D+/', '', $settings['whatsapp_number'] ?? '6281380794779');
@@ -45,11 +46,11 @@
             </a>
 
             <nav class="hidden md:flex items-center gap-7 text-[13px] font-semibold text-slate-600" aria-label="Navigasi Utama">
-                <a href="{{ route('storefront.index') }}#katalog" class="hover:text-[#050A24] transition">Koleksi</a>
-                <a href="{{ route('storefront.index') }}#reseller" class="hover:text-[#050A24] transition">Reseller</a>
-                <a href="{{ route('storefront.index') }}#bantu-pilih" class="hover:text-[#050A24] transition">Panduan</a>
-                <a href="{{ route('storefront.index') }}#galeri-ig" class="hover:text-[#050A24] transition">Galeri</a>
-                <a href="{{ route('storefront.index') }}#showroom" class="hover:text-[#050A24] transition">Showroom</a>
+                <a href="{{ route('storefront.index') }}#katalog" data-nav-target="katalog" class="hover:text-[#050A24] transition">Koleksi</a>
+                <a href="{{ route('storefront.index') }}#reseller" data-nav-target="reseller" class="hover:text-[#050A24] transition">Reseller</a>
+                <a href="{{ route('storefront.index') }}#bantu-pilih" data-nav-target="bantu-pilih" class="hover:text-[#050A24] transition">Panduan</a>
+                <a href="{{ route('storefront.index') }}#galeri-ig" data-nav-target="galeri-ig" class="hover:text-[#050A24] transition">Galeri</a>
+                <a href="{{ route('storefront.index') }}#showroom" data-nav-target="showroom" class="hover:text-[#050A24] transition">Showroom</a>
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
@@ -113,19 +114,19 @@
 
     <!-- Sleek Floating Glass Bottom Dock (Mobile) -->
     <nav class="no-print fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 items-center rounded-2xl glass-light p-1.5 shadow-[0_12px_32px_-8px_rgba(5,10,36,0.22)] ring-1 ring-slate-900/10 md:hidden" aria-label="Menu Cepat Mobile">
-        <a href="{{ route('storefront.index') }}#top" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold text-slate-600 hover:text-[#050A24]">
+        <a href="{{ route('storefront.index') }}#top" data-nav-target="top" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold text-slate-600 hover:text-[#050A24]">
             <svg class="h-4 w-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
             <span>Beranda</span>
         </a>
-        <a href="{{ route('storefront.index') }}#katalog" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold text-slate-600 hover:text-[#050A24]">
+        <a href="{{ route('storefront.index') }}#katalog" data-nav-target="katalog" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold text-slate-600 hover:text-[#050A24]">
             <svg class="h-4 w-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
             <span>Koleksi</span>
         </a>
-        <a href="{{ route('storefront.index') }}#reseller" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-bold text-[#0D25C9]">
+        <a href="{{ route('storefront.index') }}#reseller" data-nav-target="reseller" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-bold text-[#0D25C9]">
             <svg class="h-4 w-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
             <span>Reseller</span>
         </a>
-        <a href="{{ route('storefront.index') }}#showroom" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold text-slate-600 hover:text-[#050A24]">
+        <a href="{{ route('storefront.index') }}#showroom" data-nav-target="showroom" class="flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold text-slate-600 hover:text-[#050A24]">
             <svg class="h-4 w-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
             <span>Peta</span>
         </a>

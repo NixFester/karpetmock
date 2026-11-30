@@ -1,3 +1,12 @@
+import {
+    initAnimations,
+    animatePriceFlip,
+    animateCardsReveal,
+    animateModalOpen,
+    animateTotalPulse,
+    refreshScrollTriggers,
+} from './animations';
+
 function formatRupiah(amount) {
     return 'Rp ' + Math.round(Number(amount) || 0).toLocaleString('id-ID');
 }
@@ -132,8 +141,16 @@ function initStorefront() {
 
     if (showMoreBtn) {
         showMoreBtn.addEventListener('click', () => {
+            const wasExpanded = state.catalogExpanded;
+            const limit = getInitialLimit();
             state.catalogExpanded = !state.catalogExpanded;
             syncCatalogCards();
+
+            if (!wasExpanded && state.catalogExpanded) {
+                const visibleCards = productCards.filter((c) => !c.classList.contains('hidden'));
+                animateCardsReveal(visibleCards.slice(limit));
+            }
+            refreshScrollTriggers();
         });
     }
 
@@ -151,6 +168,9 @@ function initStorefront() {
                 btn.classList.toggle('border-slate-200', !active);
             });
             syncCatalogCards();
+            const visibleCards = productCards.filter((c) => !c.classList.contains('hidden'));
+            animateCardsReveal(visibleCards);
+            refreshScrollTriggers();
         });
     });
 
@@ -158,6 +178,7 @@ function initStorefront() {
         searchInput.addEventListener('input', () => {
             state.search = searchInput.value;
             syncCatalogCards();
+            refreshScrollTriggers();
         });
     }
 
@@ -172,7 +193,8 @@ function initStorefront() {
                 b.classList.toggle('text-slate-600', !active);
             });
             syncCatalogCards();
-            renderAdvisor();
+            animatePriceFlip(document.querySelectorAll('[data-product-card]:not(.hidden) [data-card-active-price]'));
+            renderAdvisor(true);
         });
     });
 
@@ -200,7 +222,7 @@ function initStorefront() {
         premium: 'Kualitas Impor Premium',
     };
 
-    function renderAdvisor() {
+    function renderAdvisor(animate = false) {
         if (!advisorCardsEl) return;
         const { room, size, budget } = state.advisor;
         const available = products.filter((p) => p.stock_status !== 'Habis');
@@ -264,6 +286,10 @@ function initStorefront() {
                 `;
             })
             .join('');
+
+        if (animate && advisorCardsEl.children.length > 0) {
+            animateCardsReveal(advisorCardsEl.children);
+        }
     }
 
     document.querySelectorAll('[data-advisor-step]').forEach((btn) => {
@@ -282,7 +308,7 @@ function initStorefront() {
                 sibling.classList.toggle('text-slate-700', !active);
                 sibling.classList.toggle('border-slate-200', !active);
             });
-            renderAdvisor();
+            renderAdvisor(true);
         });
     });
 
@@ -408,6 +434,7 @@ function initStorefront() {
         setEl('calc-summary-base', formatRupiah(res.base));
         setEl('calc-summary-addons', formatRupiah(res.addons));
         setEl('calc-summary-total', formatRupiah(res.total));
+        animateTotalPulse(document.getElementById('calc-summary-total'));
     }
 
     function openCalculator(productId) {
@@ -445,6 +472,7 @@ function initStorefront() {
         if (calcModal) {
             calcModal.classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
+            animateModalOpen(calcModal);
         }
     }
 
@@ -588,6 +616,7 @@ function initStorefront() {
                 document.getElementById('nota-modal-full-link').href = data.nota_url;
                 notaModal.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
+                animateModalOpen(notaModal);
             } else {
                 window.location.href = data.nota_url;
             }
@@ -744,4 +773,5 @@ function initManualNotaBuilder() {
 document.addEventListener('DOMContentLoaded', () => {
     initStorefront();
     initManualNotaBuilder();
+    initAnimations();
 });
