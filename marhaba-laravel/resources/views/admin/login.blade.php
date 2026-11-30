@@ -48,11 +48,6 @@
             </button>
         </form>
 
-        <div class="rounded-2xl border border-[#DBE4FF] bg-[#EEF2FF] p-3 text-[11px] text-[#06135E]">
-            <strong>Akun Demo Pemilik:</strong><br />
-            Email: <code>admin@karpetmarhaba.com</code> • Sandi: <code>marhaba2026</code>
-        </div>
-
         <div class="text-center">
             <a href="{{ route('storefront.index') }}" class="text-xs font-bold text-[#0A24B8] hover:underline">← Kembali ke Halaman Toko</a>
         </div>
