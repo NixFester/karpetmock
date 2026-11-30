@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Setting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class ProductController extends Controller
+{
+    public function index(): View
+    {
+        $settings = Setting::allMap();
+        $products = Product::query()->with('category')->orderBy('sort_order')->orderBy('id')->get();
+
+        return view('admin.products.index', compact('settings', 'products'));
+    }
+
+    public function create(): View
+    {
+        $settings = Setting::allMap();
+        $categories = Category::query()->orderBy('sort_order')->get();
+        $product = new Product([
+            'unit_type' => 'sqm',
+            'min_reseller_qty' => 3,
+            'stock_status' => 'Tersedia',
+            'sort_order' => (int) Product::query()->max('sort_order') + 1,
+        ]);
+
+        return view('admin.products.form', [
+            'settings' => $settings,
+            'categories' => $categories,
+            'product' => $product,
+            'isEdit' => false,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateProduct($request);
+        $data = $this->prepareData($request, $validated);
+
+        Product::create($data);
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', "Produk \"{$data['name']}\" berhasil ditambahkan.");
+    }
+
+    public function edit(Product $product): View
+    {
+        $settings = Setting::allMap();
+        $categories = Category::query()->orderBy('sort_order')->get();
+
+        return view('admin.products.form', [
+            'settings' => $settings,
+            'categories' => $categories,
+            'product' => $product,
+            'isEdit' => true,
+        ]);
+    }
+
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $validated = $this->validateProduct($request, $product);
+        $data = $this->prepareData($request, $validated, $product);
+
+        $product->update($data);
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', "Produk \"{$product->name}\" berhasil diperbarui.");
+    }
+
+    public function destroy(Product $product): RedirectResponse
+    {
+        $name = $product->name;
+        $product->delete();
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', "Produk \"{$name}\" berhasil dihapus.");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateProduct(Request $request, ?Product $product = null): array
+    {
+        return $request->validate([
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'name' => ['required', 'string', 'max:180'],
+            'sku' => ['required', 'string', 'max:60', Rule::unique('products', 'sku')->ignore($product?->id)],
+            'badge' => ['nullable', 'string', 'max:80'],
+            'unit_type' => ['required', 'in:sqm,pcs'],
+            'price_retail' => ['required', 'integer', 'min:1000'],
+            'price_reseller' => ['required', 'integer', 'min:1000'],
+            'min_reseller_qty' => ['required', 'integer', 'min:1'],
+            'thickness' => ['required', 'string', 'max:80'],
+            'material' => ['required', 'string', 'max:120'],
+            'origin' => ['required', 'string', 'max:120'],
+            'stock_status' => ['required', 'in:Tersedia,Pre-Order,Habis'],
+            'description' => ['required', 'string', 'max:2000'],
+            'image_path' => ['nullable', 'string', 'max:255'],
+            'image_file' => ['nullable', 'image', 'max:3072'],
+            'is_featured' => ['nullable', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function prepareData(Request $request, array $validated, ?Product $existing = null): array
+    {
+        $slugBase = Str::slug($validated['name']);
+        $slug = $existing ? $existing->slug : $slugBase;
+
+        if (! $existing && Product::query()->where('slug', $slug)->exists()) {
+            $slug = $slugBase.'-'.Str::lower(Str::random(4));
+        }
+
+        $imagePath = ! empty($validated['image_path'])
+            ? $validated['image_path']
+            : ($existing?->image_path ?? 'images/ig/DRgl__akpe0_1.jpg');
+
+        if ($request->hasFile('image_file')) {
+            $file = $request->file('image_file');
+            $filename = $slug.'-'.time().'.'.$file->getClientOriginalExtension();
+            $file->move(public_path('images/uploads'), $filename);
+            $imagePath = 'images/uploads/'.$filename;
+        }
+
+        $defaultSizes = $validated['unit_type'] === 'pcs'
+            ? [['label' => 'Ukuran Standar (1 Helai)', 'width_m' => 0.8, 'length_m' => 1.2]]
+            : [
+                ['label' => '160 × 230 cm (3,68 m²)', 'width_m' => 1.6, 'length_m' => 2.3],
+                ['label' => '200 × 300 cm (6 m²)', 'width_m' => 2.0, 'length_m' => 3.0],
+            ];
+
+        return [
+            'category_id' => (int) $validated['category_id'],
+            'slug' => $slug,
+            'sku' => trim((string) $validated['sku']),
+            'name' => trim((string) $validated['name']),
+            'badge' => trim((string) ($validated['badge'] ?? '')) ?: null,
+            'image_path' => $imagePath,
+            'unit_type' => $validated['unit_type'],
+            'price_retail' => (int) $validated['price_retail'],
+            'price_reseller' => (int) $validated['price_reseller'],
+            'min_reseller_qty' => (int) $validated['min_reseller_qty'],
+            'thickness' => trim((string) $validated['thickness']),
+            'material' => trim((string) $validated['material']),
+            'origin' => trim((string) $validated['origin']),
+            'stock_status' => $validated['stock_status'],
+            'description' => trim((string) $validated['description']),
+            'standard_sizes_json' => $existing?->standard_sizes_json ?? $defaultSizes,
+            'advisor_tags_json' => $existing?->advisor_tags_json ?? ['rooms' => ['rumah', 'reseller'], 'sizes' => ['sedang'], 'budgets' => ['nyaman']],
+            'is_featured' => $request->boolean('is_featured'),
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+        ];
+    }
+}
