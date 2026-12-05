@@ -12,7 +12,9 @@ function formatRupiah(amount) {
 }
 
 function formatArea(sqm) {
-    return Number(sqm).toFixed(2).replace('.', ',');
+    const val = Number(sqm) || 0;
+    const decimals = val > 0 && val < 0.1 ? 4 : 2;
+    return val.toFixed(decimals).replace('.', ',');
 }
 
 function escapeHtml(value) {
@@ -37,6 +39,18 @@ function initStorefront() {
     const waNumber = payload.whatsapp || '6281380794779';
     const orderUrl = payload.orderUrl || '/pesanan';
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+    function getUnitLabel(p) {
+        if (p && p.unit_label) return p.unit_label;
+        return p && p.unit_type === 'pcs' ? 'pcs' : 'm²';
+    }
+
+    function getCalcMode(p) {
+        if (p && p.calc_mode) return p.calc_mode;
+        if (p && p.unit_type === 'pcs') return 'fixed';
+        if (p && p.unit_type === 'meter_lari') return 'length';
+        return 'area';
+    }
 
     const state = {
         category: 'all',
@@ -262,7 +276,7 @@ function initStorefront() {
         advisorCardsEl.innerHTML = scored
             .map((p) => {
                 const price = state.buyerType === 'reseller' ? p.price_reseller : p.price_retail;
-                const unit = p.unit_type === 'pcs' ? 'pcs' : 'm²';
+                const unit = getUnitLabel(p);
                 return `
                     <div class="card-modern flex flex-col justify-between rounded-2xl p-3.5">
                         <div class="flex items-start gap-3">
@@ -321,27 +335,71 @@ function initStorefront() {
 
     function computeCalcPreview() {
         const p = state.calc.product;
-        if (!p) return { base: 0, addons: 0, total: 0, area: 0, unitPrice: 0, dimText: '' };
+        if (!p) return { base: 0, addons: 0, total: 0, width: 0, area: 0, length: 0, unitPrice: 0, dimText: '', totalCutText: '' };
 
         const unitPrice = state.calc.buyerType === 'reseller' ? Number(p.price_reseller) : Number(p.price_retail);
         const qty = Math.max(1, Number(state.calc.qty) || 1);
         const sizes = Array.isArray(p.standard_sizes_json) ? p.standard_sizes_json : [];
+        const calcMode = getCalcMode(p);
+        const unitLabel = getUnitLabel(p);
 
+        let width = 0;
         let area = 0;
+        let length = 0;
         let perimeter = 0;
         let dimText = '';
+        let totalCutText = '';
         let base = 0;
 
-        if (p.unit_type === 'pcs') {
-            const chosen = sizes[state.calc.standardIndex] || sizes[0] || { label: '1 Helai Sajadah Tebal', width_m: 0.8, length_m: 1.2 };
-            area = Number(chosen.width_m || 0.8) * Number(chosen.length_m || 1.2);
-            perimeter = 2 * (Number(chosen.width_m || 0.8) + Number(chosen.length_m || 1.2));
-            dimText = chosen.label || 'Standar';
+        if (calcMode === 'fixed') {
+            const chosen = sizes[state.calc.standardIndex] || sizes[0] || null;
+            const w = chosen && chosen.width_m ? Number(chosen.width_m) : 0;
+            const l = chosen && chosen.length_m ? Number(chosen.length_m) : 0;
+            width = w;
+            if (p.unit_step_m) {
+                const totalCutM = Math.round(Number(p.unit_step_m) * qty * 100) / 100;
+                const totalCutCm = Math.round(totalCutM * 100);
+                length = totalCutM;
+                area = w && totalCutM ? Math.round(w * totalCutM * 100) / 100 : 0;
+                perimeter = w && totalCutM ? 2 * (w + totalCutM) : 0;
+                totalCutText = `${String(totalCutM).replace('.', ',')} m (${totalCutCm} cm)`;
+            } else {
+                area = w && l ? Math.round(w * l * 100) / 100 : 0;
+                length = l;
+                perimeter = w && l ? 2 * (w + l) : 0;
+            }
+            dimText = (chosen && chosen.label) ? chosen.label : `Standar (1 ${unitLabel})`;
             base = Math.round(unitPrice * qty);
+        } else if (calcMode === 'length') {
+            if (state.calc.sizeMode === 'custom') {
+                const w = Math.max(0.05, Number(state.calc.customWidth) || 1.2);
+                const l = Math.max(0.05, Number(state.calc.customLength) || 6.0);
+                width = w;
+                area = Math.round(w * l * 10000) / 10000;
+                length = l;
+                perimeter = 2 * (w + l);
+                const lCm = Math.round(l * 100);
+                dimText = l < 1
+                    ? `Custom ${w} × ${l} m (${lCm} cm / ${formatArea(l)} m lari)`
+                    : `Custom ${w} × ${l} m (${formatArea(l)} m lari)`;
+                base = Math.round(l * unitPrice * qty);
+            } else {
+                const chosen = sizes[state.calc.standardIndex] || sizes[0] || { label: 'Roll 1,2 × 6 m (6 m lari)', width_m: 1.2, length_m: 6.0 };
+                const w = Number(chosen.width_m || 1.2);
+                const l = Number(chosen.length_m || 6.0);
+                width = w;
+                area = Math.round(w * l * 100) / 100;
+                length = l;
+                perimeter = 2 * (w + l);
+                dimText = chosen.label || `${w} × ${l} m (${l} m lari)`;
+                base = Math.round(l * unitPrice * qty);
+            }
         } else if (state.calc.sizeMode === 'custom') {
-            const w = Math.max(0.5, Number(state.calc.customWidth) || 1.2);
-            const l = Math.max(0.5, Number(state.calc.customLength) || 6.0);
-            area = Math.round(w * l * 100) / 100;
+            const w = Math.max(0.05, Number(state.calc.customWidth) || 1.2);
+            const l = Math.max(0.05, Number(state.calc.customLength) || 6.0);
+            width = w;
+            area = Math.round(w * l * 10000) / 10000;
+            length = l;
             perimeter = 2 * (w + l);
             dimText = `Custom ${w} × ${l} m (${formatArea(area)} m²)`;
             base = Math.round(area * unitPrice * qty);
@@ -349,7 +407,9 @@ function initStorefront() {
             const chosen = sizes[state.calc.standardIndex] || sizes[0] || { label: 'Roll 1,2 × 6 m (7,2 m²)', width_m: 1.2, length_m: 6.0 };
             const w = Number(chosen.width_m || 1.2);
             const l = Number(chosen.length_m || 6.0);
+            width = w;
             area = Math.round(w * l * 100) / 100;
+            length = l;
             perimeter = 2 * (w + l);
             dimText = chosen.label;
             base = Math.round(area * unitPrice * qty);
@@ -368,9 +428,12 @@ function initStorefront() {
             base,
             addons: addonsTotal,
             total: base + addonsTotal,
+            width,
             area,
+            length,
             unitPrice,
             dimText,
+            totalCutText,
         };
     }
 
@@ -378,15 +441,20 @@ function initStorefront() {
         const p = state.calc.product;
         if (!p || !calcForm) return;
 
-        const isPcs = p.unit_type === 'pcs';
+        const calcMode = getCalcMode(p);
+        const isFixed = calcMode === 'fixed';
+        const isLength = calcMode === 'length';
+        const unitLabel = getUnitLabel(p);
+        const sizes = Array.isArray(p.standard_sizes_json) ? p.standard_sizes_json : [];
+
         const modeGroup = document.getElementById('calc-size-mode-wrap');
         const stdWrap = document.getElementById('calc-standard-wrap');
         const customWrap = document.getElementById('calc-custom-wrap');
         const stdPillsWrap = document.getElementById('calc-standard-pills');
 
-        if (modeGroup) modeGroup.classList.toggle('hidden', isPcs);
-        if (stdWrap) stdWrap.classList.toggle('hidden', !isPcs && state.calc.sizeMode !== 'standard');
-        if (customWrap) customWrap.classList.toggle('hidden', isPcs || state.calc.sizeMode !== 'custom');
+        if (modeGroup) modeGroup.classList.toggle('hidden', isFixed);
+        if (stdWrap) stdWrap.classList.toggle('hidden', (!isFixed && state.calc.sizeMode !== 'standard') || (isFixed && sizes.length === 0));
+        if (customWrap) customWrap.classList.toggle('hidden', isFixed || state.calc.sizeMode !== 'custom');
 
         document.querySelectorAll('[data-calc-buyer]').forEach((btn) => {
             const active = btn.getAttribute('data-calc-buyer') === state.calc.buyerType;
@@ -399,7 +467,11 @@ function initStorefront() {
         });
 
         document.querySelectorAll('[data-calc-size-mode]').forEach((btn) => {
-            const active = btn.getAttribute('data-calc-size-mode') === state.calc.sizeMode;
+            const modeVal = btn.getAttribute('data-calc-size-mode');
+            const active = modeVal === state.calc.sizeMode;
+            if (modeVal === 'custom') {
+                btn.textContent = isLength ? 'Ukuran Custom (m lari)' : 'Ukuran Custom (m²)';
+            }
             btn.classList.toggle('bg-[#050A24]', active);
             btn.classList.toggle('text-white', active);
             btn.classList.toggle('border-[#050A24]', active);
@@ -409,7 +481,6 @@ function initStorefront() {
         });
 
         if (stdPillsWrap) {
-            const sizes = Array.isArray(p.standard_sizes_json) ? p.standard_sizes_json : [];
             stdPillsWrap.innerHTML = sizes
                 .map((s, idx) => {
                     const active = idx === state.calc.standardIndex;
@@ -428,9 +499,18 @@ function initStorefront() {
             if (el) el.textContent = text;
         };
 
-        setEl('calc-unit-price-readout', formatRupiah(res.unitPrice) + ' / ' + (isPcs ? 'pcs' : 'm²'));
-        setEl('calc-custom-area-readout', `Luas terhitung: ${formatArea(res.area)} m²`);
-        setEl('calc-summary-dim', `${res.dimText} × ${state.calc.qty}`);
+        setEl('calc-unit-price-readout', formatRupiah(res.unitPrice) + ' / ' + unitLabel);
+        setEl(
+            'calc-custom-area-readout',
+            isLength
+                    ? `Ukuran: ${Math.round(res.width * 100)} × ${Math.round(res.length * 100)} cm • Panjang: ${formatArea(res.length)} m lari`
+                    : `Ukuran: ${Math.round(res.width * 100)} × ${Math.round(res.length * 100)} cm • Luas terhitung: ${formatArea(res.area)} m²`
+        );
+        setEl('calc-qty-label', isFixed ? `Jumlah (${unitLabel})` : 'Jumlah (Roll / Pcs)');
+        setEl(
+            'calc-summary-dim',
+            res.totalCutText ? `${res.dimText} × ${state.calc.qty} (= ${res.totalCutText})` : `${res.dimText} × ${state.calc.qty}`
+        );
         setEl('calc-summary-base', formatRupiah(res.base));
         setEl('calc-summary-addons', formatRupiah(res.addons));
         setEl('calc-summary-total', formatRupiah(res.total));
@@ -446,6 +526,18 @@ function initStorefront() {
         state.calc.sizeMode = 'standard';
         state.calc.standardIndex = 0;
         state.calc.qty = 1;
+        if (getCalcMode(p) === 'length') {
+            state.calc.customWidth = 1.2;
+            state.calc.customLength = 6.0;
+        } else {
+            state.calc.customWidth = 2.0;
+            state.calc.customLength = 3.0;
+        }
+
+        const customWidthInput = document.getElementById('calc-custom-width');
+        if (customWidthInput) customWidthInput.value = String(state.calc.customWidth);
+        const customLengthInput = document.getElementById('calc-custom-length');
+        if (customLengthInput) customLengthInput.value = String(state.calc.customLength);
 
         const imgEl = document.getElementById('calc-product-img');
         if (imgEl) {
@@ -509,6 +601,16 @@ function initStorefront() {
             updateCalcUI();
             return;
         }
+
+        const presetBtn = e.target.closest('[data-custom-length-preset]');
+        if (presetBtn) {
+            const presetVal = Number(presetBtn.getAttribute('data-custom-length-preset')) || 0.5;
+            state.calc.customLength = presetVal;
+            const customLengthInput = document.getElementById('calc-custom-length');
+            if (customLengthInput) customLengthInput.value = String(presetVal);
+            updateCalcUI();
+            return;
+        }
     });
 
     document.getElementById('close-calc-modal')?.addEventListener('click', () => {
@@ -524,12 +626,18 @@ function initStorefront() {
     });
 
     document.getElementById('calc-custom-width')?.addEventListener('input', (e) => {
-        state.calc.customWidth = Number(e.target.value) || 0.5;
-        updateCalcUI();
+        const parsed = parseFloat(e.target.value);
+        if (!Number.isNaN(parsed) && parsed > 0) {
+            state.calc.customWidth = Math.max(0.05, parsed);
+            updateCalcUI();
+        }
     });
     document.getElementById('calc-custom-length')?.addEventListener('input', (e) => {
-        state.calc.customLength = Number(e.target.value) || 0.5;
-        updateCalcUI();
+        const parsed = parseFloat(e.target.value);
+        if (!Number.isNaN(parsed) && parsed > 0) {
+            state.calc.customLength = Math.max(0.05, parsed);
+            updateCalcUI();
+        }
     });
     document.getElementById('calc-qty')?.addEventListener('input', (e) => {
         state.calc.qty = Math.max(1, Number(e.target.value) || 1);
@@ -573,7 +681,7 @@ function initStorefront() {
             const body = {
                 product_id: state.calc.product.id,
                 buyer_type: state.calc.buyerType,
-                size_mode: state.calc.product.unit_type === 'pcs' ? 'standard' : state.calc.sizeMode,
+                size_mode: getCalcMode(state.calc.product) === 'fixed' ? 'standard' : state.calc.sizeMode,
                 standard_index: state.calc.standardIndex,
                 custom_width: state.calc.customWidth,
                 custom_length: state.calc.customLength,
@@ -687,7 +795,7 @@ function initManualNotaBuilder() {
             .concat(
                 products.map(
                     (p) =>
-                        `<option value="${p.id}" ${Number(prefill.product_id) === Number(p.id) ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.sku)})</option>`
+                        `<option value="${p.id}" ${Number(prefill.product_id) === Number(p.id) ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.sku)})${p.unit_label ? ' — / ' + escapeHtml(p.unit_label) : ''}</option>`
                 )
             )
             .join('');
@@ -740,6 +848,7 @@ function initManualNotaBuilder() {
                 nameEl.value = picked.name;
                 const sizes = Array.isArray(picked.standard_sizes_json) ? picked.standard_sizes_json : [];
                 if (sizes[0] && !dimEl.value) dimEl.value = sizes[0].label || '';
+                else if (!dimEl.value && picked.unit_label) dimEl.value = `1 ${picked.unit_label}`;
                 const isReseller = buyerSelect?.value === 'reseller';
                 priceEl.value = String(isReseller ? picked.price_reseller : picked.price_retail);
                 recalcTotals();

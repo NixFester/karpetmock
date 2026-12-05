@@ -31,9 +31,13 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Satuan Harga *</label>
                 <select name="unit_type" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-                    <option value="sqm" @selected(old('unit_type', $product->unit_type) === 'sqm')>Per Meter Persegi (/ m²)</option>
-                    <option value="pcs" @selected(old('unit_type', $product->unit_type) === 'pcs')>Per Lembar / Helai (/ pcs)</option>
+                    @foreach(($unitOptions ?? \App\Models\Product::unitSelectOptions()) as $unitKey => $unitText)
+                        <option value="{{ $unitKey }}" @selected(old('unit_type', $product->unit_type) === $unitKey)>{{ $unitText }}</option>
+                    @endforeach
                 </select>
+                <p class="mt-1 text-[11px] text-slate-500">
+                    / m² = dikali luas, / m lari = dikali panjang meter, satuan lain (/ 0,5 m, / 25 cm, / 10 cm, / cm, / roll, / kodi, dll) = harga tetap per satuan × qty.
+                </p>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Status Stok *</label>
@@ -45,11 +49,11 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Harga Ecer / Proyek (Rp) *</label>
-                <input type="number" name="price_retail" min="1000" required value="{{ old('price_retail', $product->price_retail) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+                <input type="number" name="price_retail" min="100" required value="{{ old('price_retail', $product->price_retail) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Harga Reseller / Jual Lagi (Rp) *</label>
-                <input type="number" name="price_reseller" min="1000" required value="{{ old('price_reseller', $product->price_reseller) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+                <input type="number" name="price_reseller" min="100" required value="{{ old('price_reseller', $product->price_reseller) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Minimal Qty Reseller *</label>

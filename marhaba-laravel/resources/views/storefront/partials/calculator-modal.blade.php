@@ -56,12 +56,21 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="calc-custom-width" class="block text-[11px] font-semibold text-slate-600 mb-1">Lebar (meter)</label>
-                        <input type="number" id="calc-custom-width" min="0.5" max="50" step="0.1" value="2.0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
+                        <input type="number" id="calc-custom-width" min="0.05" max="50" step="0.05" value="2.0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
                     </div>
                     <div>
                         <label for="calc-custom-length" class="block text-[11px] font-semibold text-slate-600 mb-1">Panjang (meter)</label>
-                        <input type="number" id="calc-custom-length" min="0.5" max="200" step="0.1" value="3.0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
+                        <input type="number" id="calc-custom-length" min="0.05" max="200" step="0.05" value="3.0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
                     </div>
+                </div>
+                <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-slate-500 mr-0.5">Potong cepat panjang:</span>
+                    <button type="button" data-custom-length-preset="0.25" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-[#0000FE] hover:text-[#0000FE] cursor-pointer">25 cm</button>
+                    <button type="button" data-custom-length-preset="0.5" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-[#0000FE] hover:text-[#0000FE] cursor-pointer">50 cm (0,5 m)</button>
+                    <button type="button" data-custom-length-preset="1" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-[#0000FE] hover:text-[#0000FE] cursor-pointer">1 m</button>
+                    <button type="button" data-custom-length-preset="1.5" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-[#0000FE] hover:text-[#0000FE] cursor-pointer">1,5 m</button>
+                    <button type="button" data-custom-length-preset="2" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-[#0000FE] hover:text-[#0000FE] cursor-pointer">2 m</button>
+                    <button type="button" data-custom-length-preset="3" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-[#0000FE] hover:text-[#0000FE] cursor-pointer">3 m</button>
                 </div>
                 <p id="calc-custom-area-readout" class="mt-2 text-xs font-bold text-[#0A24B8]">Luas terhitung: 6,00 m²</p>
             </div>
@@ -85,7 +94,7 @@
             <!-- Qty & Data Pembeli -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label for="calc-qty" class="block text-xs font-bold text-slate-700 mb-1">Jumlah (Roll / Pcs)</label>
+                    <label id="calc-qty-label" for="calc-qty" class="block text-xs font-bold text-slate-700 mb-1">Jumlah (Roll / Pcs)</label>
                     <div class="flex items-center overflow-hidden rounded-xl border border-slate-300">
                         <button type="button" id="calc-qty-minus" class="px-3 py-2 bg-slate-100 font-bold text-slate-700 cursor-pointer">−</button>
                         <input type="number" id="calc-qty" min="1" max="500" value="1" class="w-full text-center py-2 text-sm font-bold focus:outline-none" />

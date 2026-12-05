@@ -111,7 +111,9 @@
                                 @endif
                             </td>
                             <td class="py-3 px-2 text-center align-top font-semibold">{{ $item->qty }}</td>
-                            <td class="py-3 px-2 text-right align-top">{{ \App\Models\Product::formatRupiah($item->unit_price) }}</td>
+                            <td class="py-3 px-2 text-right align-top">
+                                {{ \App\Models\Product::formatRupiah($item->unit_price) }}@if($order->order_source === 'storefront' && $item->product)<span class="text-[10px] text-slate-500"> / {{ $item->product->unitLabel() }}</span>@endif
+                            </td>
                             <td class="py-3 pl-2 text-right align-top font-bold text-slate-900">{{ \App\Models\Product::formatRupiah($item->line_total) }}</td>
                         </tr>
                     @endforeach
@@ -231,7 +233,7 @@
                             @endif
                         </td>
                         <td class="text-center">{{ $item->qty }}</td>
-                        <td class="text-right">{{ \App\Models\Product::formatRupiah($item->unit_price) }}</td>
+                        <td class="text-right">{{ \App\Models\Product::formatRupiah($item->unit_price) }}@if($order->order_source === 'storefront' && $item->product)/{{ $item->product->unitLabel() }}@endif</td>
                         <td class="text-right font-bold">{{ \App\Models\Product::formatRupiah($item->line_total) }}</td>
                     </tr>
                 @endforeach

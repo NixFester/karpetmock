@@ -37,6 +37,7 @@ class ProductController extends Controller
             'settings' => $settings,
             'categories' => $categories,
             'product' => $product,
+            'unitOptions' => Product::unitSelectOptions(),
             'isEdit' => false,
         ]);
     }
@@ -62,6 +63,7 @@ class ProductController extends Controller
             'settings' => $settings,
             'categories' => $categories,
             'product' => $product,
+            'unitOptions' => Product::unitSelectOptions(),
             'isEdit' => true,
         ]);
     }
@@ -98,9 +100,9 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:180'],
             'sku' => ['required', 'string', 'max:60', Rule::unique('products', 'sku')->ignore($product?->id)],
             'badge' => ['nullable', 'string', 'max:80'],
-            'unit_type' => ['required', 'in:sqm,pcs'],
-            'price_retail' => ['required', 'integer', 'min:1000'],
-            'price_reseller' => ['required', 'integer', 'min:1000'],
+            'unit_type' => ['required', Rule::in(Product::unitKeys())],
+            'price_retail' => ['required', 'integer', 'min:100'],
+            'price_reseller' => ['required', 'integer', 'min:100'],
             'min_reseller_qty' => ['required', 'integer', 'min:1'],
             'thickness' => ['required', 'string', 'max:80'],
             'material' => ['required', 'string', 'max:120'],
@@ -138,12 +140,18 @@ class ProductController extends Controller
             $imagePath = 'images/uploads/'.$filename;
         }
 
-        $defaultSizes = $validated['unit_type'] === 'pcs'
-            ? [['label' => 'Ukuran Standar (1 Helai)', 'width_m' => 0.8, 'length_m' => 1.2]]
-            : [
-                ['label' => '160 × 230 cm (3,68 m²)', 'width_m' => 1.6, 'length_m' => 2.3],
-                ['label' => '200 × 300 cm (6 m²)', 'width_m' => 2.0, 'length_m' => 3.0],
-            ];
+        $defaultSizes = Product::defaultSizesForUnit($validated['unit_type']);
+        $dimensionCompatibleUnits = ['sqm', 'meter_lari', 'roll', 'saf'];
+
+        if (! $existing || empty($existing->standard_sizes_json)) {
+            $standardSizes = $defaultSizes;
+        } elseif ($existing->unit_type !== $validated['unit_type']) {
+            $bothDimensionCompatible = in_array($existing->unit_type, $dimensionCompatibleUnits, true)
+                && in_array($validated['unit_type'], $dimensionCompatibleUnits, true);
+            $standardSizes = $bothDimensionCompatible ? $existing->standard_sizes_json : $defaultSizes;
+        } else {
+            $standardSizes = $existing->standard_sizes_json;
+        }
 
         return [
             'category_id' => (int) $validated['category_id'],
@@ -161,7 +169,7 @@ class ProductController extends Controller
             'origin' => trim((string) $validated['origin']),
             'stock_status' => $validated['stock_status'],
             'description' => trim((string) $validated['description']),
-            'standard_sizes_json' => $existing?->standard_sizes_json ?? $defaultSizes,
+            'standard_sizes_json' => $standardSizes,
             'advisor_tags_json' => $existing?->advisor_tags_json ?? ['rooms' => ['rumah', 'reseller'], 'sizes' => ['sedang'], 'budgets' => ['nyaman']],
             'is_featured' => $request->boolean('is_featured'),
             'sort_order' => (int) ($validated['sort_order'] ?? 0),

@@ -36,29 +36,74 @@ class PricingCalculatorService
         $dimensionLabel = 'Standar';
 
         $sizes = is_array($product->standard_sizes_json) ? $product->standard_sizes_json : [];
+        $calcMode = $product->calcMode();
 
-        if ($product->unit_type === 'pcs') {
+        if ($calcMode === 'fixed') {
             $sizeMode = 'standard';
             $chosen = $sizes[$standardIndex ?? 0] ?? ($sizes[0] ?? null);
-            $dimensionLabel = $chosen['label'] ?? '1 Helai Sajadah Tebal (Standar)';
-            $widthM = isset($chosen['width_m']) ? (float) $chosen['width_m'] : null;
-            $lengthM = isset($chosen['length_m']) ? (float) $chosen['length_m'] : null;
+            $baseLabel = (string) ($chosen['label'] ?? ('Standar (1 '.$product->unitLabel().')'));
+            $widthM = isset($chosen['width_m']) && $chosen['width_m'] !== null ? (float) $chosen['width_m'] : null;
+            $lengthM = isset($chosen['length_m']) && $chosen['length_m'] !== null ? (float) $chosen['length_m'] : null;
+            $stepM = $product->unitStepMeters();
+
+            if ($stepM !== null) {
+                $totalCutM = round($stepM * $qty, 2);
+                $totalCutCm = (int) round($totalCutM * 100);
+                $lengthM = $totalCutM;
+                $totalCutText = str_replace('.', ',', (string) $totalCutM).' m ('.$totalCutCm.' cm)';
+                $dimensionLabel = $baseLabel.' • Total '.$totalCutText;
+            } else {
+                $dimensionLabel = $baseLabel;
+            }
+
             $areaSqm = ($widthM && $lengthM) ? round($widthM * $lengthM, 2) : null;
             $perimeterM = ($widthM && $lengthM) ? 2 * ($widthM + $lengthM) : 0.0;
 
             $baseSubtotal = (int) round($unitPrice * $qty);
-        } else {
+        } elseif ($calcMode === 'length') {
             if ($sizeMode === 'custom') {
-                $widthM = max(0.5, min(50.0, (float) ($customWidth ?? 1.2)));
-                $lengthM = max(0.5, min(200.0, (float) ($customLength ?? 6.0)));
+                $widthM = max(0.05, min(50.0, (float) ($customWidth ?? 1.2)));
+                $lengthM = max(0.05, min(200.0, (float) ($customLength ?? 6.0)));
                 $areaSqm = round($widthM * $lengthM, 2);
                 $perimeterM = 2 * ($widthM + $lengthM);
+                $lengthCm = (int) round($lengthM * 100);
+                $lengthDesc = $lengthM < 1.0
+                    ? sprintf('%d cm / %s m lari', $lengthCm, number_format($lengthM, 2, ',', '.'))
+                    : sprintf('%s m lari', number_format($lengthM, 2, ',', '.'));
+                $dimensionLabel = sprintf(
+                    'Custom %s × %s m (%s)',
+                    str_replace('.', ',', (string) $widthM),
+                    str_replace('.', ',', (string) $lengthM),
+                    $lengthDesc
+                );
+            } else {
+                $sizeMode = 'standard';
+                $chosen = $sizes[$standardIndex ?? 0] ?? ($sizes[0] ?? ['label' => 'Roll 1,2 × 6 m (6 m lari)', 'width_m' => 1.2, 'length_m' => 6.0]);
+                $widthM = (float) ($chosen['width_m'] ?? 1.2);
+                $lengthM = (float) ($chosen['length_m'] ?? 6.0);
+                $areaSqm = round($widthM * $lengthM, 2);
+                $perimeterM = 2 * ($widthM + $lengthM);
+                $dimensionLabel = (string) ($chosen['label'] ?? ($widthM.' × '.$lengthM.' m ('.$lengthM.' m lari)'));
+            }
+
+            $baseSubtotal = (int) round($lengthM * $unitPrice * $qty);
+        } else {
+            if ($sizeMode === 'custom') {
+                $widthM = max(0.05, min(50.0, (float) ($customWidth ?? 1.2)));
+                $lengthM = max(0.05, min(200.0, (float) ($customLength ?? 6.0)));
+                $exactArea = round($widthM * $lengthM, 4);
+                $areaSqm = round($exactArea, 2);
+                $perimeterM = 2 * ($widthM + $lengthM);
+                $areaDisplay = $exactArea < 0.1
+                    ? number_format($exactArea, 4, ',', '.')
+                    : number_format($exactArea, 2, ',', '.');
                 $dimensionLabel = sprintf(
                     'Custom %s × %s m (%s m²)',
                     str_replace('.', ',', (string) $widthM),
                     str_replace('.', ',', (string) $lengthM),
-                    number_format($areaSqm, 2, ',', '.')
+                    $areaDisplay
                 );
+                $baseSubtotal = (int) round($exactArea * $unitPrice * $qty);
             } else {
                 $sizeMode = 'standard';
                 $chosen = $sizes[$standardIndex ?? 0] ?? ($sizes[0] ?? ['label' => '1,2 × 6 m (7,2 m²)', 'width_m' => 1.2, 'length_m' => 6.0]);
@@ -67,9 +112,8 @@ class PricingCalculatorService
                 $areaSqm = round($widthM * $lengthM, 2);
                 $perimeterM = 2 * ($widthM + $lengthM);
                 $dimensionLabel = (string) ($chosen['label'] ?? ($widthM.' × '.$lengthM.' m'));
+                $baseSubtotal = (int) round($areaSqm * $unitPrice * $qty);
             }
-
-            $baseSubtotal = (int) round($areaSqm * $unitPrice * $qty);
         }
 
         $selectedAddons = Addon::query()

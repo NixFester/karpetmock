@@ -9,6 +9,7 @@
         'id' => $p->id,
         'sku' => $p->sku,
         'name' => $p->name,
+        'unit_label' => $p->unitLabel(),
         'price_retail' => $p->price_retail,
         'price_reseller' => $p->price_reseller,
         'standard_sizes_json' => $p->standard_sizes_json,

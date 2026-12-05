@@ -169,4 +169,198 @@ class MarhabaAppTest extends TestCase
             'price_reseller' => 360000,
         ]);
     }
+
+    public function test_admin_can_create_products_with_expanded_unit_types_and_orders_calculate_accurately(): void
+    {
+        $admin = User::query()->where('email', 'admin@karpetmarhaba.com')->firstOrFail();
+        $categoryId = Product::query()->firstOrFail()->category_id;
+
+        $this->actingAs($admin)->post('/admin/produk', [
+            'category_id' => $categoryId,
+            'name' => 'Karpet Uji Invalid Unit',
+            'sku' => 'MK-UNIT-INVALID',
+            'unit_type' => 'karung_invalid',
+            'price_retail' => 100000,
+            'price_reseller' => 80000,
+            'min_reseller_qty' => 2,
+            'thickness' => '12 mm',
+            'material' => 'Polypropylene',
+            'origin' => 'Turki',
+            'stock_status' => 'Tersedia',
+            'description' => 'Produk uji validasi satuan.',
+        ])->assertSessionHasErrors('unit_type');
+
+        foreach ([
+            ['sku' => 'MK-UNIT-MLARI', 'name' => 'Karpet Uji Meter Lari', 'unit_type' => 'meter_lari', 'retail' => 250000, 'reseller' => 200000],
+            ['sku' => 'MK-UNIT-ROLL', 'name' => 'Karpet Uji Roll', 'unit_type' => 'roll', 'retail' => 2500000, 'reseller' => 2100000],
+            ['sku' => 'MK-UNIT-KODI', 'name' => 'Sajadah Uji Kodi', 'unit_type' => 'kodi', 'retail' => 3000000, 'reseller' => 2600000],
+        ] as $case) {
+            $this->actingAs($admin)->post('/admin/produk', [
+                'category_id' => $categoryId,
+                'name' => $case['name'],
+                'sku' => $case['sku'],
+                'unit_type' => $case['unit_type'],
+                'price_retail' => $case['retail'],
+                'price_reseller' => $case['reseller'],
+                'min_reseller_qty' => 2,
+                'thickness' => '12 mm',
+                'material' => 'Polypropylene',
+                'origin' => 'Turki',
+                'stock_status' => 'Tersedia',
+                'description' => 'Produk uji satuan dropdown.',
+            ])->assertRedirect(route('admin.products.index'));
+        }
+
+        $meterLari = Product::query()->where('sku', 'MK-UNIT-MLARI')->firstOrFail();
+        $roll = Product::query()->where('sku', 'MK-UNIT-ROLL')->firstOrFail();
+        $kodi = Product::query()->where('sku', 'MK-UNIT-KODI')->firstOrFail();
+
+        // meter_lari custom length: 8.5 m * 200000 * 2 = 3400000
+        $resMeterLari = $this->postJson('/pesanan', [
+            'product_id' => $meterLari->id,
+            'buyer_type' => 'reseller',
+            'size_mode' => 'custom',
+            'custom_width' => 1.2,
+            'custom_length' => 8.5,
+            'qty' => 2,
+            'addon_ids' => [],
+            'customer_name' => 'Pembeli Meter Lari',
+        ]);
+        $resMeterLari->assertStatus(201)->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('orders', [
+            'invoice_number' => $resMeterLari->json('invoice_number'),
+            'total_amount' => 3400000,
+        ]);
+
+        // roll fixed price: 2100000 * 3 = 6300000
+        $resRoll = $this->postJson('/pesanan', [
+            'product_id' => $roll->id,
+            'buyer_type' => 'reseller',
+            'size_mode' => 'standard',
+            'standard_index' => 0,
+            'qty' => 3,
+            'addon_ids' => [],
+            'customer_name' => 'Pembeli Roll',
+        ]);
+        $resRoll->assertStatus(201)->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('orders', [
+            'invoice_number' => $resRoll->json('invoice_number'),
+            'total_amount' => 6300000,
+        ]);
+
+        // kodi fixed price: 3000000 * 2 = 6000000
+        $resKodi = $this->postJson('/pesanan', [
+            'product_id' => $kodi->id,
+            'buyer_type' => 'retail',
+            'size_mode' => 'standard',
+            'standard_index' => 0,
+            'qty' => 2,
+            'addon_ids' => [],
+            'customer_name' => 'Pembeli Kodi',
+        ]);
+        $resKodi->assertStatus(201)->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('orders', [
+            'invoice_number' => $resKodi->json('invoice_number'),
+            'total_amount' => 6000000,
+        ]);
+    }
+
+    public function test_sub_meter_units_and_custom_cuts_under_half_meter_work_end_to_end(): void
+    {
+        $admin = User::query()->where('email', 'admin@karpetmarhaba.com')->firstOrFail();
+        $categoryId = Product::query()->firstOrFail()->category_id;
+
+        foreach ([
+            ['sku' => 'MK-SUB-HALF', 'name' => 'Karpet Uji 0,5 m', 'unit_type' => 'half_meter', 'retail' => 120000, 'reseller' => 95000],
+            ['sku' => 'MK-SUB-QTR', 'name' => 'Karpet Uji 25 cm', 'unit_type' => 'quarter_meter', 'retail' => 65000, 'reseller' => 50000],
+            ['sku' => 'MK-SUB-CM', 'name' => 'Karpet Uji cm', 'unit_type' => 'cm', 'retail' => 500, 'reseller' => 400],
+        ] as $case) {
+            $this->actingAs($admin)->post('/admin/produk', [
+                'category_id' => $categoryId,
+                'name' => $case['name'],
+                'sku' => $case['sku'],
+                'unit_type' => $case['unit_type'],
+                'price_retail' => $case['retail'],
+                'price_reseller' => $case['reseller'],
+                'min_reseller_qty' => 2,
+                'thickness' => '12 mm',
+                'material' => 'Polypropylene',
+                'origin' => 'Turki',
+                'stock_status' => 'Tersedia',
+                'description' => 'Produk uji satuan sub-meter.',
+            ])->assertRedirect(route('admin.products.index'));
+        }
+
+        $halfMeter = Product::query()->where('sku', 'MK-SUB-HALF')->firstOrFail();
+        $quarterMeter = Product::query()->where('sku', 'MK-SUB-QTR')->firstOrFail();
+        $cmProduct = Product::query()->where('sku', 'MK-SUB-CM')->firstOrFail();
+
+        // half_meter qty 3 => 3 * 120000 = 360000, Total 1,5 m (150 cm)
+        $resHalf = $this->postJson('/pesanan', [
+            'product_id' => $halfMeter->id,
+            'buyer_type' => 'retail',
+            'size_mode' => 'standard',
+            'standard_index' => 0,
+            'qty' => 3,
+            'addon_ids' => [],
+            'customer_name' => 'Pembeli 1.5 Meter',
+        ]);
+        $resHalf->assertStatus(201)->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('orders', [
+            'invoice_number' => $resHalf->json('invoice_number'),
+            'total_amount' => 360000,
+        ]);
+        $this->assertStringContainsString('Total 1,5 m (150 cm)', (string) $resHalf->json('order.items.0.dimension_label'));
+
+        // quarter_meter qty 1 => 65000, Total 0,25 m (25 cm)
+        $resQuarter = $this->postJson('/pesanan', [
+            'product_id' => $quarterMeter->id,
+            'buyer_type' => 'retail',
+            'size_mode' => 'standard',
+            'standard_index' => 0,
+            'qty' => 1,
+            'addon_ids' => [],
+            'customer_name' => 'Pembeli 25 cm',
+        ]);
+        $resQuarter->assertStatus(201)->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('orders', [
+            'invoice_number' => $resQuarter->json('invoice_number'),
+            'total_amount' => 65000,
+        ]);
+        $this->assertStringContainsString('25 cm', (string) $resQuarter->json('order.items.0.dimension_label'));
+
+        // cm qty 35 => 35 * 400 = 14000
+        $resCm = $this->postJson('/pesanan', [
+            'product_id' => $cmProduct->id,
+            'buyer_type' => 'reseller',
+            'size_mode' => 'standard',
+            'standard_index' => 0,
+            'qty' => 35,
+            'addon_ids' => [],
+            'customer_name' => 'Pembeli 35 cm',
+        ]);
+        $resCm->assertStatus(201)->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('orders', [
+            'invoice_number' => $resCm->json('invoice_number'),
+            'total_amount' => 14000,
+        ]);
+
+        // Custom cut < 0.5 m on sqm product: 1.2 x 0.25 m = 0.30 m²
+        $sqmProduct = Product::query()->where('unit_type', 'sqm')->firstOrFail();
+        $resCustomSqm = $this->postJson('/pesanan', [
+            'product_id' => $sqmProduct->id,
+            'buyer_type' => 'retail',
+            'size_mode' => 'custom',
+            'custom_width' => 1.2,
+            'custom_length' => 0.25,
+            'qty' => 1,
+            'addon_ids' => [],
+            'customer_name' => 'Pembeli Potongan 25 cm sqm',
+        ]);
+        $resCustomSqm->assertStatus(201)->assertJson(['ok' => true]);
+        $this->assertDatabaseHas('orders', [
+            'invoice_number' => $resCustomSqm->json('invoice_number'),
+            'total_amount' => (int) round(0.30 * $sqmProduct->price_retail),
+        ]);
+    }
 }
