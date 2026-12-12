@@ -61,19 +61,25 @@
             @endphp
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Harga Ecer / Proyek (Rp) *</label>
-                <input type="text" name="price_retail" inputmode="numeric" autocomplete="off" data-rupiah-input required value="{{ $retailDisplay }}" placeholder="Contoh: 350.000" class="w-full rounded-xl border {{ $errors->has('price_retail') ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }} px-3 py-2 text-sm font-bold" />
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                    <input type="text" name="price_retail" inputmode="numeric" autocomplete="off" data-rupiah-input required value="{{ $retailDisplay }}" placeholder="350.000" class="w-full rounded-xl border {{ $errors->has('price_retail') ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }} pl-10 pr-3 py-2 text-sm font-bold" />
+                </div>
                 @error('price_retail')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
                 @enderror
-                <p class="mt-1 text-[11px] text-slate-500">Boleh tulis langsung seperti 350000 atau 350.000</p>
+                <p class="mt-1 text-[11px] text-slate-500">Ketik angka saja (mis. 100000), otomatis tampil 100.000.</p>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Harga Reseller / Jual Lagi (Rp) *</label>
-                <input type="text" name="price_reseller" inputmode="numeric" autocomplete="off" data-rupiah-input required value="{{ $resellerDisplay }}" placeholder="Contoh: 280.000" class="w-full rounded-xl border {{ $errors->has('price_reseller') ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }} px-3 py-2 text-sm font-bold" />
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                    <input type="text" name="price_reseller" inputmode="numeric" autocomplete="off" data-rupiah-input required value="{{ $resellerDisplay }}" placeholder="280.000" class="w-full rounded-xl border {{ $errors->has('price_reseller') ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }} pl-10 pr-3 py-2 text-sm font-bold" />
+                </div>
                 @error('price_reseller')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
                 @enderror
-                <p class="mt-1 text-[11px] text-slate-500">Boleh tulis langsung seperti 280000 atau 280.000</p>
+                <p class="mt-1 text-[11px] text-slate-500">Ketik angka saja (mis. 100000), otomatis tampil 100.000.</p>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Minimal Qty Reseller *</label>

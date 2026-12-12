@@ -51,38 +51,99 @@ function attachRupiahInput(input) {
     if (!input || input.dataset.rupiahBound === '1') return;
     input.dataset.rupiahBound = '1';
 
-    const formatCurrent = () => {
-        const raw = input.value;
-        const cursorPos = input.selectionStart ?? raw.length;
-        const rawBeforeCursor = raw.slice(0, cursorPos).replace(/,0{1,2}\s*$/, '');
-        const digitsBeforeCursor = rawBeforeCursor.replace(/\D/g, '').length;
+    const setCursorByDigitCount = (formatted, digitCount) => {
+        if (document.activeElement !== input || typeof input.setSelectionRange !== 'function') return;
+        let newPos = formatted.length;
+        if (digitCount <= 0) {
+            newPos = 0;
+        } else {
+            let seen = 0;
+            for (let i = 0; i < formatted.length; i++) {
+                if (/\d/.test(formatted[i])) {
+                    seen++;
+                    if (seen === digitCount) {
+                        newPos = i + 1;
+                        break;
+                    }
+                }
+            }
+        }
+        input.setSelectionRange(newPos, newPos);
+    };
 
+    const applyFormatted = (raw, digitsBeforeCursor) => {
         const withoutZeroCents = raw.replace(/,0{1,2}\s*$/, '');
         const digits = withoutZeroCents.replace(/\D/g, '');
         const formatted = formatDigitsId(digits);
 
         if (input.value !== formatted) {
             input.value = formatted;
-            if (document.activeElement === input && typeof input.setSelectionRange === 'function') {
-                let newPos = formatted.length;
-                if (digitsBeforeCursor === 0) {
-                    newPos = 0;
-                } else {
-                    let seen = 0;
-                    for (let i = 0; i < formatted.length; i++) {
-                        if (/\d/.test(formatted[i])) {
-                            seen++;
-                            if (seen === digitsBeforeCursor) {
-                                newPos = i + 1;
-                                break;
-                            }
-                        }
-                    }
-                }
-                input.setSelectionRange(newPos, newPos);
-            }
+            setCursorByDigitCount(formatted, digitsBeforeCursor);
+            return true;
         }
+        return false;
     };
+
+    const formatCurrent = () => {
+        const raw = input.value;
+        const cursorPos = input.selectionStart ?? raw.length;
+        const rawBeforeCursor = raw.slice(0, cursorPos).replace(/,0{1,2}\s*$/, '');
+        const digitsBeforeCursor = rawBeforeCursor.replace(/\D/g, '').length;
+        applyFormatted(raw, digitsBeforeCursor);
+    };
+
+    const allowedKeys = new Set([
+        'Backspace',
+        'Delete',
+        'Tab',
+        'Enter',
+        'Escape',
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowUp',
+        'ArrowDown',
+        'Home',
+        'End',
+    ]);
+
+    input.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const pos = input.selectionStart;
+        const end = input.selectionEnd;
+        const raw = input.value;
+
+        if (e.key === 'Backspace' && pos !== null && pos === end && pos > 0 && raw[pos - 1] === '.') {
+            e.preventDefault();
+            const cutStart = Math.max(0, pos - 2);
+            const nextRaw = raw.slice(0, cutStart) + raw.slice(pos);
+            const digitsBefore = raw.slice(0, cutStart).replace(/\D/g, '').length;
+            applyFormatted(nextRaw, digitsBefore);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+        }
+
+        if (e.key === 'Delete' && pos !== null && pos === end && raw[pos] === '.') {
+            e.preventDefault();
+            const nextRaw = raw.slice(0, pos) + raw.slice(pos + 2);
+            const digitsBefore = raw.slice(0, pos).replace(/\D/g, '').length;
+            applyFormatted(nextRaw, digitsBefore);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+        }
+
+        if (allowedKeys.has(e.key)) return;
+
+        if (e.key.length === 1 && !/^\d$/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+
+    input.addEventListener('beforeinput', (e) => {
+        if (e.inputType === 'insertText' && e.data && /\D/.test(e.data)) {
+            e.preventDefault();
+        }
+    });
 
     if (input.value && /^\s*(?:(?:rp\.?|idr)\s*)?\d[\d.,\s]*$/i.test(input.value)) {
         const digits = input.value.replace(/,0{1,2}\s*$/, '').replace(/\D/g, '');
@@ -898,7 +959,10 @@ function initManualNotaBuilder() {
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Harga Satuan (Rp) *</label>
-                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input name="items[${idx}][unit_price]" data-row-price required value="${formatNumberId(prefill.unit_price ?? 0)}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input name="items[${idx}][unit_price]" data-row-price required value="${formatNumberId(prefill.unit_price ?? 0)}" class="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-2 text-sm" />
+                    </div>
                 </div>
                 <div class="text-right">
                     <div class="text-[11px] text-slate-500">Subtotal Baris</div>
@@ -950,9 +1014,15 @@ function initManualNotaBuilder() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootApp() {
     initStorefront();
     initRupiahInputs();
     initManualNotaBuilder();
     initAnimations();
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+    bootApp();
+}

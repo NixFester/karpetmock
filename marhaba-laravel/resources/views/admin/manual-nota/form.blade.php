@@ -92,13 +92,19 @@
                 @endphp
                 <div>
                     <label for="manual-discount" class="block text-xs font-bold text-slate-700 mb-1">Diskon / Potongan (Rp)</label>
-                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input id="manual-discount" name="discount_amount" value="{{ $discountDisplay }}"
-                           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input id="manual-discount" name="discount_amount" value="{{ $discountDisplay }}"
+                               class="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-2 text-sm font-semibold" />
+                    </div>
                 </div>
                 <div>
                     <label for="manual-dp" class="block text-xs font-bold text-slate-700 mb-1">Uang Muka / DP Diterima (Rp)</label>
-                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input id="manual-dp" name="dp_amount" value="{{ $dpDisplay }}"
-                           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input id="manual-dp" name="dp_amount" value="{{ $dpDisplay }}"
+                               class="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-2 text-sm font-semibold" />
+                    </div>
                 </div>
                 <div>
                     <label for="status" class="block text-xs font-bold text-slate-700 mb-1">Status Pesanan</label>
