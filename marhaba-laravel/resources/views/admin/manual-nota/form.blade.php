@@ -84,14 +84,20 @@
         <!-- Diskon, DP, Status & Catatan -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @php
+                    $discountVal = old('discount_amount', $order->discount_amount ?? 0);
+                    $discountDisplay = is_numeric($discountVal) ? number_format((int) $discountVal, 0, ',', '.') : $discountVal;
+                    $dpVal = old('dp_amount', $order->dp_amount ?? 0);
+                    $dpDisplay = is_numeric($dpVal) ? number_format((int) $dpVal, 0, ',', '.') : $dpVal;
+                @endphp
                 <div>
                     <label for="manual-discount" class="block text-xs font-bold text-slate-700 mb-1">Diskon / Potongan (Rp)</label>
-                    <input type="number" id="manual-discount" name="discount_amount" min="0" value="{{ old('discount_amount', $order->discount_amount ?? 0) }}"
+                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input id="manual-discount" name="discount_amount" value="{{ $discountDisplay }}"
                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
                 </div>
                 <div>
                     <label for="manual-dp" class="block text-xs font-bold text-slate-700 mb-1">Uang Muka / DP Diterima (Rp)</label>
-                    <input type="number" id="manual-dp" name="dp_amount" min="0" value="{{ old('dp_amount', $order->dp_amount ?? 0) }}"
+                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input id="manual-dp" name="dp_amount" value="{{ $dpDisplay }}"
                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
                 </div>
                 <div>

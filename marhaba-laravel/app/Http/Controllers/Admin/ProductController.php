@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\NumberInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -95,6 +96,13 @@ class ProductController extends Controller
      */
     private function validateProduct(Request $request, ?Product $product = null): array
     {
+        $request->merge([
+            'price_retail' => NumberInput::normalizeRupiah($request->input('price_retail')),
+            'price_reseller' => NumberInput::normalizeRupiah($request->input('price_reseller')),
+            'min_reseller_qty' => NumberInput::normalizeRupiah($request->input('min_reseller_qty')),
+            'sort_order' => NumberInput::normalizeRupiah($request->input('sort_order')),
+        ]);
+
         return $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:180'],

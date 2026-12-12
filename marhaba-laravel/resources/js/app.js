@@ -26,6 +26,76 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+function formatDigitsId(digits) {
+    if (!digits) return '';
+    const normalized = digits.replace(/^0+(?=\d)/, '');
+    return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function formatNumberId(val) {
+    if (val === null || val === undefined || val === '') return '';
+    const num = Math.max(0, Math.round(Number(val) || 0));
+    return formatDigitsId(String(num));
+}
+
+function parseRupiahInput(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+    const str = String(value ?? '').trim();
+    if (!str) return 0;
+    const withoutZeroCents = str.replace(/,0{1,2}\s*$/, '');
+    const digits = withoutZeroCents.replace(/\D/g, '');
+    return digits ? Number(digits) : 0;
+}
+
+function attachRupiahInput(input) {
+    if (!input || input.dataset.rupiahBound === '1') return;
+    input.dataset.rupiahBound = '1';
+
+    const formatCurrent = () => {
+        const raw = input.value;
+        const cursorPos = input.selectionStart ?? raw.length;
+        const rawBeforeCursor = raw.slice(0, cursorPos).replace(/,0{1,2}\s*$/, '');
+        const digitsBeforeCursor = rawBeforeCursor.replace(/\D/g, '').length;
+
+        const withoutZeroCents = raw.replace(/,0{1,2}\s*$/, '');
+        const digits = withoutZeroCents.replace(/\D/g, '');
+        const formatted = formatDigitsId(digits);
+
+        if (input.value !== formatted) {
+            input.value = formatted;
+            if (document.activeElement === input && typeof input.setSelectionRange === 'function') {
+                let newPos = formatted.length;
+                if (digitsBeforeCursor === 0) {
+                    newPos = 0;
+                } else {
+                    let seen = 0;
+                    for (let i = 0; i < formatted.length; i++) {
+                        if (/\d/.test(formatted[i])) {
+                            seen++;
+                            if (seen === digitsBeforeCursor) {
+                                newPos = i + 1;
+                                break;
+                            }
+                        }
+                    }
+                }
+                input.setSelectionRange(newPos, newPos);
+            }
+        }
+    };
+
+    if (input.value && /^\s*(?:(?:rp\.?|idr)\s*)?\d[\d.,\s]*$/i.test(input.value)) {
+        const digits = input.value.replace(/,0{1,2}\s*$/, '').replace(/\D/g, '');
+        if (digits) input.value = formatDigitsId(digits);
+    }
+
+    input.addEventListener('input', formatCurrent);
+}
+
+function initRupiahInputs() {
+    document.querySelectorAll('[data-rupiah-input]').forEach((input) => attachRupiahInput(input));
+}
+
 // ============================================================================
 // STOREFRONT & PRODUCT DETAIL CALCULATOR + ADVISOR
 // ============================================================================
@@ -768,16 +838,16 @@ function initManualNotaBuilder() {
         let subtotal = 0;
         container.querySelectorAll('[data-manual-row]').forEach((row) => {
             const qty = Math.max(1, Number(row.querySelector('[data-row-qty]')?.value) || 1);
-            const price = Math.max(0, Number(row.querySelector('[data-row-price]')?.value) || 0);
+            const price = Math.max(0, parseRupiahInput(row.querySelector('[data-row-price]')?.value));
             const lineTotal = qty * price;
             subtotal += lineTotal;
             const lineEl = row.querySelector('[data-row-total]');
             if (lineEl) lineEl.textContent = formatRupiah(lineTotal);
         });
 
-        const discount = Math.min(subtotal, Math.max(0, Number(discountInput?.value) || 0));
+        const discount = Math.min(subtotal, Math.max(0, parseRupiahInput(discountInput?.value)));
         const total = Math.max(0, subtotal - discount);
-        const dp = Math.min(total, Math.max(0, Number(dpInput?.value) || 0));
+        const dp = Math.min(total, Math.max(0, parseRupiahInput(dpInput?.value)));
         const sisa = Math.max(0, total - dp);
 
         document.getElementById('manual-subtotal-preview').textContent = formatRupiah(subtotal);
@@ -828,7 +898,7 @@ function initManualNotaBuilder() {
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Harga Satuan (Rp) *</label>
-                    <input type="number" name="items[${idx}][unit_price]" data-row-price min="0" required value="${Number(prefill.unit_price || 0)}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah-input name="items[${idx}][unit_price]" data-row-price required value="${formatNumberId(prefill.unit_price ?? 0)}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
                 </div>
                 <div class="text-right">
                     <div class="text-[11px] text-slate-500">Subtotal Baris</div>
@@ -850,7 +920,7 @@ function initManualNotaBuilder() {
                 if (sizes[0] && !dimEl.value) dimEl.value = sizes[0].label || '';
                 else if (!dimEl.value && picked.unit_label) dimEl.value = `1 ${picked.unit_label}`;
                 const isReseller = buyerSelect?.value === 'reseller';
-                priceEl.value = String(isReseller ? picked.price_reseller : picked.price_retail);
+                priceEl.value = formatNumberId(isReseller ? picked.price_reseller : picked.price_retail);
                 recalcTotals();
             }
         });
@@ -861,8 +931,9 @@ function initManualNotaBuilder() {
             recalcTotals();
         });
 
+        attachRupiahInput(priceEl);
         row.querySelector('[data-row-qty]').addEventListener('input', recalcTotals);
-        row.querySelector('[data-row-price]').addEventListener('input', recalcTotals);
+        priceEl.addEventListener('input', recalcTotals);
 
         container.appendChild(row);
         recalcTotals();
@@ -881,6 +952,7 @@ function initManualNotaBuilder() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initStorefront();
+    initRupiahInputs();
     initManualNotaBuilder();
     initAnimations();
 });

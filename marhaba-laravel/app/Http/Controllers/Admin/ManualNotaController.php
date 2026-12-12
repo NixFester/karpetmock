@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Services\PricingCalculatorService;
+use App\Support\NumberInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -91,6 +92,27 @@ class ManualNotaController extends Controller
      */
     private function validateNotaRequest(Request $request): array
     {
+        $merged = [
+            'discount_amount' => NumberInput::normalizeRupiah($request->input('discount_amount')),
+            'dp_amount' => NumberInput::normalizeRupiah($request->input('dp_amount')),
+        ];
+
+        $items = $request->input('items');
+        if (is_array($items)) {
+            $merged['items'] = array_map(function ($row) {
+                if (! is_array($row)) {
+                    return $row;
+                }
+
+                $row['qty'] = NumberInput::normalizeRupiah($row['qty'] ?? null);
+                $row['unit_price'] = NumberInput::normalizeRupiah($row['unit_price'] ?? null);
+
+                return $row;
+            }, $items);
+        }
+
+        $request->merge($merged);
+
         return $request->validate([
             'buyer_type' => ['required', 'in:retail,reseller'],
             'customer_name' => ['required', 'string', 'max:150'],

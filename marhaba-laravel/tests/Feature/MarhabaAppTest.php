@@ -363,4 +363,111 @@ class MarhabaAppTest extends TestCase
             'total_amount' => (int) round(0.30 * $sqmProduct->price_retail),
         ]);
     }
+
+    public function test_admin_accepts_indonesian_formatted_rupiah_and_returns_indonesian_validation_errors(): void
+    {
+        $admin = User::query()->where('email', 'admin@karpetmarhaba.com')->firstOrFail();
+        $categoryId = Product::query()->firstOrFail()->category_id;
+
+        // Indonesian formatted prices: 350.000, 280.000, Rp 1.500.000, 1.200.000,00
+        $this->actingAs($admin)->post('/admin/produk', [
+            'category_id' => $categoryId,
+            'name' => 'Karpet Format Titik',
+            'sku' => 'MK-FMT-001',
+            'unit_type' => 'sqm',
+            'price_retail' => '350.000',
+            'price_reseller' => '280.000',
+            'min_reseller_qty' => '3',
+            'thickness' => '14 mm',
+            'material' => 'Polypropylene',
+            'origin' => 'Turki',
+            'stock_status' => 'Tersedia',
+            'description' => 'Produk uji format Rupiah titik.',
+        ])->assertRedirect(route('admin.products.index'));
+
+        $this->assertDatabaseHas('products', [
+            'sku' => 'MK-FMT-001',
+            'price_retail' => 350000,
+            'price_reseller' => 280000,
+        ]);
+
+        $this->actingAs($admin)->post('/admin/produk', [
+            'category_id' => $categoryId,
+            'name' => 'Karpet Format Rp dan Koma',
+            'sku' => 'MK-FMT-002',
+            'unit_type' => 'roll',
+            'price_retail' => 'Rp 1.500.000',
+            'price_reseller' => '1.200.000,00',
+            'min_reseller_qty' => '2',
+            'thickness' => '15 mm',
+            'material' => 'Polypropylene',
+            'origin' => 'Turki',
+            'stock_status' => 'Tersedia',
+            'description' => 'Produk uji format Rp dan koma.',
+        ])->assertRedirect(route('admin.products.index'));
+
+        $this->assertDatabaseHas('products', [
+            'sku' => 'MK-FMT-002',
+            'price_retail' => 1500000,
+            'price_reseller' => 1200000,
+        ]);
+
+        // Invalid values must fail with translated Indonesian messages (never raw validation.integer)
+        foreach ([
+            ['price_retail' => 'abc', 'price_reseller' => '250.000'],
+            ['price_retail' => '350.5', 'price_reseller' => '250.000'],
+            ['price_retail' => '350.00', 'price_reseller' => '250.000'],
+        ] as $invalid) {
+            $res = $this->actingAs($admin)->from('/admin/produk/create')->post('/admin/produk', [
+                'category_id' => $categoryId,
+                'name' => 'Karpet Invalid',
+                'sku' => 'MK-FMT-ERR',
+                'unit_type' => 'sqm',
+                'price_retail' => $invalid['price_retail'],
+                'price_reseller' => $invalid['price_reseller'],
+                'min_reseller_qty' => 3,
+                'thickness' => '14 mm',
+                'material' => 'Polypropylene',
+                'origin' => 'Turki',
+                'stock_status' => 'Tersedia',
+                'description' => 'Uji pesan error bahasa Indonesia.',
+            ]);
+
+            $res->assertSessionHasErrors('price_retail');
+            $errorMsg = session('errors')->first('price_retail');
+            $this->assertStringContainsString('Harga Ecer / Proyek', $errorMsg);
+            $this->assertStringNotContainsString('validation.integer', $errorMsg);
+        }
+
+        // Manual nota with formatted Rupiah inputs
+        $product = Product::query()->where('sku', 'MK-FMT-001')->firstOrFail();
+        $this->actingAs($admin)->post('/admin/nota-manual', [
+            'buyer_type' => 'reseller',
+            'customer_name' => 'Reseller Format Titik',
+            'customer_phone' => '08123456789',
+            'customer_city' => 'Bandung',
+            'discount_amount' => '100.000',
+            'dp_amount' => '500.000',
+            'status' => 'Dikonfirmasi WA',
+            'payment_status' => 'DP',
+            'items' => [
+                [
+                    'product_id' => $product->id,
+                    'item_name' => $product->name,
+                    'dimension_label' => 'Roll 1,2 × 6 m',
+                    'qty' => '2',
+                    'unit_price' => '1.500.000',
+                ],
+            ],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('orders', [
+            'order_source' => 'manual',
+            'customer_name' => 'Reseller Format Titik',
+            'subtotal' => 3000000,
+            'discount_amount' => 100000,
+            'total_amount' => 2900000,
+            'dp_amount' => 500000,
+        ]);
+    }
 }
