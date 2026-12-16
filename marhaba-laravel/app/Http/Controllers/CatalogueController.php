@@ -50,7 +50,7 @@ class CatalogueController extends Controller
 
         $layout = $request->string('layout')->toString();
         if (! in_array($layout, ['editorial', 'grid', 'showcase'], true)) {
-            $layout = 'editorial';
+            $layout = 'showcase';
         }
 
         $title = trim($request->string('title')->toString());

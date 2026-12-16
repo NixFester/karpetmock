@@ -123,7 +123,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label class="cursor-pointer rounded-2xl border border-slate-200 p-3.5 hover:border-[#0A24B8] has-[:checked]:border-[#0A24B8] has-[:checked]:bg-[#F5F7FF]">
                         <div class="flex items-center gap-2">
-                            <input type="radio" name="layout" value="editorial" checked class="accent-[#0A24B8]" data-summary-trigger />
+                            <input type="radio" name="layout" value="showcase" checked class="accent-[#0A24B8]" data-summary-trigger />
+                            <span class="text-xs font-extrabold text-slate-900">Showcase Besar (2 / Hal)</span>
+                        </div>
+                        <p class="mt-1 text-[11px] text-slate-500">Foto motif lebih besar &amp; detail, 2 produk per halaman A4.</p>
+                    </label>
+
+                    <label class="cursor-pointer rounded-2xl border border-slate-200 p-3.5 hover:border-[#0A24B8] has-[:checked]:border-[#0A24B8] has-[:checked]:bg-[#F5F7FF]">
+                        <div class="flex items-center gap-2">
+                            <input type="radio" name="layout" value="editorial" class="accent-[#0A24B8]" data-summary-trigger />
                             <span class="text-xs font-extrabold text-slate-900">Editorial Majalah</span>
                         </div>
                         <p class="mt-1 text-[11px] text-slate-500">1 produk unggulan besar + 2 pendamping di pembuka bab, lalu grid 2×2.</p>
@@ -135,14 +143,6 @@
                             <span class="text-xs font-extrabold text-slate-900">Galeri 4 Produk / Hal</span>
                         </div>
                         <p class="mt-1 text-[11px] text-slate-500">Katalog rapi 4 kartu per halaman A4 untuk banyak foto sekaligus.</p>
-                    </label>
-
-                    <label class="cursor-pointer rounded-2xl border border-slate-200 p-3.5 hover:border-[#0A24B8] has-[:checked]:border-[#0A24B8] has-[:checked]:bg-[#F5F7FF]">
-                        <div class="flex items-center gap-2">
-                            <input type="radio" name="layout" value="showcase" class="accent-[#0A24B8]" data-summary-trigger />
-                            <span class="text-xs font-extrabold text-slate-900">Showcase Besar (2 / Hal)</span>
-                        </div>
-                        <p class="mt-1 text-[11px] text-slate-500">Foto motif lebih besar &amp; detail, 2 produk per halaman A4.</p>
                     </label>
                 </div>
             </div>
@@ -260,7 +260,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-slate-500">Tata Letak</span>
-                    <strong id="summary-layout-label" class="text-slate-800">Editorial Majalah</strong>
+                    <strong id="summary-layout-label" class="text-slate-800">Showcase Besar (2 / Hal)</strong>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-slate-500">Mode Harga</span>
@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateSummary() {
         const theme = form.querySelector('input[name="theme"]:checked')?.value || 'obsidian';
-        const layout = form.querySelector('input[name="layout"]:checked')?.value || 'editorial';
+        const layout = form.querySelector('input[name="layout"]:checked')?.value || 'showcase';
         const priceMode = form.querySelector('select[name="price_mode"]')?.value || 'none';
         const inStockOnly = Boolean(form.querySelector('input[name="in_stock_only"]')?.checked);
         const showCover = Boolean(form.querySelector('input[type="checkbox"][name="show_cover"]')?.checked);
