@@ -47,10 +47,6 @@
                    class="shrink-0 rounded-xl px-3.5 py-2.5 {{ request()->routeIs('admin.products.*') ? 'bg-[#0000FE] text-white' : 'text-blue-100 hover:bg-white/10' }}">
                     Produk & Harga Reseller
                 </a>
-                <a href="{{ route('admin.catalogue.index') }}"
-                   class="shrink-0 rounded-xl px-3.5 py-2.5 {{ request()->routeIs('admin.catalogue.*') ? 'bg-[#0000FE] text-white' : 'text-blue-100 hover:bg-white/10' }}">
-                    Katalog Majalah
-                </a>
                 <a href="{{ route('admin.settings.edit') }}"
                    class="shrink-0 rounded-xl px-3.5 py-2.5 {{ request()->routeIs('admin.settings.*') ? 'bg-[#0000FE] text-white' : 'text-blue-100 hover:bg-white/10' }}">
                     Pengaturan Toko
