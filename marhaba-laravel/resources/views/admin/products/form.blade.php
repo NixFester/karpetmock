@@ -12,7 +12,7 @@
         @endif
 
         <div class="rounded-2xl border border-[#DBE4FF] bg-[#F5F7FF] px-4 py-3 text-xs text-slate-700">
-            <strong class="text-[#06135E]">Tanpa Input Harga Produk:</strong> Produk baru dapat langsung ditambahkan tanpa mengisi harga. Produk tanpa harga akan otomatis menampilkan <span class="font-semibold text-[#0A24B8]">"Hubungi Admin"</span> &amp; tombol <span class="font-semibold text-[#168A45]">"Tanya Harga via WA"</span> di website, sementara harga transaksi tetap dapat diisi bebas saat membuat <strong>Nota Manual</strong>.
+            <strong class="text-[#06135E]">Info Harga Produk:</strong> Kolom harga bersifat opsional (<strong>bisa dikosongkan</strong>). Jika dikosongkan, produk akan tampil dengan keterangan <span class="font-semibold text-[#0A24B8]">"Hubungi Admin"</span> &amp; tombol <span class="font-semibold text-[#168A45]">"Tanya Harga via WA"</span> di website, sementara harga transaksi tetap dapat diisi bebas saat membuat <strong>Nota Manual</strong>.
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -56,6 +56,46 @@
                         <option value="{{ $st }}" @selected(old('stock_status', $product->stock_status) === $st)>{{ $st }}</option>
                     @endforeach
                 </select>
+            </div>
+            @php
+                $retailVal = old('price_retail', $product->price_retail ?: null);
+                $retailDisplay = is_numeric($retailVal)
+                    ? ((int) $retailVal > 0 ? number_format((int) $retailVal, 0, ',', '.') : '')
+                    : $retailVal;
+                $resellerVal = old('price_reseller', $product->price_reseller ?: null);
+                $resellerDisplay = is_numeric($resellerVal)
+                    ? ((int) $resellerVal > 0 ? number_format((int) $resellerVal, 0, ',', '.') : '')
+                    : $resellerVal;
+                $minQtyVal = old('min_reseller_qty', $product->exists ? ($product->min_reseller_qty ?: null) : null);
+            @endphp
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Harga Ecer / Proyek (Rp) <span class="font-normal text-slate-500">(Opsional — bisa dikosongkan)</span></label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                    <input type="text" name="price_retail" inputmode="numeric" autocomplete="off" data-rupiah-input value="{{ $retailDisplay }}" placeholder="Bisa dikosongkan (mis. 350.000)" class="w-full rounded-xl border {{ $errors->has('price_retail') ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }} pl-10 pr-3 py-2 text-sm font-bold" />
+                </div>
+                @error('price_retail')
+                    <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                @enderror
+                <p class="mt-1 text-[11px] text-slate-500">Bisa dikosongkan jika harga ditanyakan via WA. Ketik angka saja (mis. 100000), otomatis tampil 100.000.</p>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Harga Reseller / Jual Lagi (Rp) <span class="font-normal text-slate-500">(Opsional — bisa dikosongkan)</span></label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                    <input type="text" name="price_reseller" inputmode="numeric" autocomplete="off" data-rupiah-input value="{{ $resellerDisplay }}" placeholder="Bisa dikosongkan (mis. 280.000)" class="w-full rounded-xl border {{ $errors->has('price_reseller') ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }} pl-10 pr-3 py-2 text-sm font-bold" />
+                </div>
+                @error('price_reseller')
+                    <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                @enderror
+                <p class="mt-1 text-[11px] text-slate-500">Bisa dikosongkan jika harga ditanyakan via WA. Ketik angka saja (mis. 100000), otomatis tampil 100.000.</p>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Minimal Qty Reseller <span class="font-normal text-slate-500">(Opsional — bisa dikosongkan)</span></label>
+                <input type="number" name="min_reseller_qty" min="1" value="{{ $minQtyVal }}" placeholder="Default: 3" class="w-full rounded-xl border {{ $errors->has('min_reseller_qty') ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }} px-3 py-2 text-sm" />
+                @error('min_reseller_qty')
+                    <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                @enderror
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Badge Label (Opsional)</label>

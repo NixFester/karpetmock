@@ -96,12 +96,15 @@ class ProductController extends Controller
      */
     private function validateProduct(Request $request, ?Product $product = null): array
     {
-        $request->merge([
-            'price_retail' => NumberInput::normalizeRupiah($request->input('price_retail')),
-            'price_reseller' => NumberInput::normalizeRupiah($request->input('price_reseller')),
-            'min_reseller_qty' => NumberInput::normalizeRupiah($request->input('min_reseller_qty')),
-            'sort_order' => NumberInput::normalizeRupiah($request->input('sort_order')),
-        ]);
+        $merged = [];
+        foreach (['price_retail', 'price_reseller', 'min_reseller_qty', 'sort_order'] as $field) {
+            if ($request->exists($field)) {
+                $merged[$field] = NumberInput::normalizeRupiah($request->input($field));
+            }
+        }
+        if ($merged !== []) {
+            $request->merge($merged);
+        }
 
         return $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
@@ -169,11 +172,11 @@ class ProductController extends Controller
             'badge' => trim((string) ($validated['badge'] ?? '')) ?: null,
             'image_path' => $imagePath,
             'unit_type' => $validated['unit_type'],
-            'price_retail' => array_key_exists('price_retail', $validated) && $validated['price_retail'] !== null
-                ? (int) $validated['price_retail']
+            'price_retail' => array_key_exists('price_retail', $validated)
+                ? (int) ($validated['price_retail'] ?? 0)
                 : ($existing ? (int) $existing->price_retail : 0),
-            'price_reseller' => array_key_exists('price_reseller', $validated) && $validated['price_reseller'] !== null
-                ? (int) $validated['price_reseller']
+            'price_reseller' => array_key_exists('price_reseller', $validated)
+                ? (int) ($validated['price_reseller'] ?? 0)
                 : ($existing ? (int) $existing->price_reseller : 0),
             'min_reseller_qty' => array_key_exists('min_reseller_qty', $validated) && $validated['min_reseller_qty'] !== null
                 ? (int) $validated['min_reseller_qty']

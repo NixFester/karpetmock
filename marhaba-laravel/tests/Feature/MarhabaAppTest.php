@@ -476,19 +476,23 @@ class MarhabaAppTest extends TestCase
         $admin = User::query()->where('email', 'admin@karpetmarhaba.com')->firstOrFail();
         $categoryId = Product::query()->firstOrFail()->category_id;
 
-        // 1. Create form renders without price_retail, price_reseller, or min_reseller_qty inputs
+        // 1. Create form renders optional price fields with "bisa dikosongkan" note and without required
         $createRes = $this->actingAs($admin)->get('/admin/produk/create');
         $createRes->assertStatus(200);
-        $createRes->assertDontSee('name="price_retail"', false);
-        $createRes->assertDontSee('name="price_reseller"', false);
-        $createRes->assertDontSee('name="min_reseller_qty"', false);
+        $createRes->assertSee('name="price_retail"', false);
+        $createRes->assertSee('name="price_reseller"', false);
+        $createRes->assertSee('name="min_reseller_qty"', false);
+        $createRes->assertSee('bisa dikosongkan');
 
-        // 2. Creating a product without price fields succeeds and stores 0
+        // 2. Creating a product with blank price fields succeeds and stores 0 (and min_reseller_qty = 3)
         $this->actingAs($admin)->post('/admin/produk', [
             'category_id' => $categoryId,
             'name' => 'Karpet Masjid Tanpa Harga',
             'sku' => 'MK-NOPRICE-001',
             'unit_type' => 'sqm',
+            'price_retail' => '',
+            'price_reseller' => '',
+            'min_reseller_qty' => '',
             'thickness' => '15 mm',
             'material' => 'Polypropylene Turki',
             'origin' => 'Impor Turki',
@@ -499,9 +503,11 @@ class MarhabaAppTest extends TestCase
         $priceless = Product::query()->where('sku', 'MK-NOPRICE-001')->firstOrFail();
         $this->assertSame(0, $priceless->price_retail);
         $this->assertSame(0, $priceless->price_reseller);
+        $this->assertSame(3, $priceless->min_reseller_qty);
         $this->assertFalse($priceless->hasPrice());
 
-        // 3. Updating an existing priced product without price fields preserves its existing prices
+        // 3. Updating an existing priced product without price fields preserves its existing prices,
+        //    while explicitly submitting blank price fields clears them to 0
         $priced = Product::query()->where('price_retail', '>', 0)->firstOrFail();
         $origRetail = $priced->price_retail;
         $origReseller = $priced->price_reseller;
@@ -521,6 +527,26 @@ class MarhabaAppTest extends TestCase
         $priced->refresh();
         $this->assertSame($origRetail, $priced->price_retail);
         $this->assertSame($origReseller, $priced->price_reseller);
+
+        $clearedTarget = Product::query()->where('price_retail', '>', 0)->where('id', '!=', $priced->id)->firstOrFail();
+        $this->actingAs($admin)->put('/admin/produk/'.$clearedTarget->slug, [
+            'category_id' => $clearedTarget->category_id,
+            'name' => $clearedTarget->name,
+            'sku' => $clearedTarget->sku,
+            'unit_type' => $clearedTarget->unit_type,
+            'price_retail' => '',
+            'price_reseller' => '',
+            'min_reseller_qty' => '',
+            'thickness' => $clearedTarget->thickness,
+            'material' => $clearedTarget->material,
+            'origin' => $clearedTarget->origin,
+            'stock_status' => $clearedTarget->stock_status,
+            'description' => $clearedTarget->description,
+        ])->assertRedirect(route('admin.products.index'));
+
+        $clearedTarget->refresh();
+        $this->assertSame(0, $clearedTarget->price_retail);
+        $this->assertSame(0, $clearedTarget->price_reseller);
 
         // 4. Storefront shows Hubungi Admin & Tanya Harga via WA for priceless product, while preserving priced product
         $homeRes = $this->get('/');
