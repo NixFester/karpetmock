@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ManualNotaController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StorefrontController;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 // Public Storefront & SEO
 Route::get('/', [StorefrontController::class, 'index'])->name('storefront.index');
 Route::get('/produk/{product}', [StorefrontController::class, 'showProduct'])->name('storefront.product');
+Route::get('/katalog/majalah', [CatalogueController::class, 'magazine'])->name('catalogue.magazine');
 Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store');
 Route::get('/nota/{invoiceNumber}', [OrderController::class, 'showNota'])->name('nota.show');
 
@@ -42,6 +44,8 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
         ->parameters(['produk' => 'product'])
         ->names('products')
         ->except(['show']);
+
+    Route::get('/katalog', [CatalogueController::class, 'generator'])->name('catalogue.index');
 
     Route::get('/pengaturan', [AdminSettingController::class, 'edit'])->name('settings.edit');
     Route::put('/pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');

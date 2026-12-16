@@ -234,17 +234,25 @@
             @endif
         </div>
 
-        @if($hasAnyPricedProduct)
-            <!-- Apple-style Segmented Price Mode Toggle -->
-            <div class="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 self-start">
-                <button type="button" data-global-buyer-mode="retail" class="rounded-xl bg-[#050A24] px-4 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer">
-                    Harga Ecer / Proyek
-                </button>
-                <button type="button" data-global-buyer-mode="reseller" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:text-[#050A24] transition cursor-pointer">
-                    Harga Reseller (Jual Lagi)
-                </button>
-            </div>
-        @endif
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 self-start">
+            <a href="{{ route('catalogue.magazine') }}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#D6B26E]/60 bg-[#FDF8EC] px-4 py-2.5 text-xs font-extrabold text-[#7D5711] hover:bg-[#F7EBCF] transition">
+                <span>Lihat Katalog Majalah</span>
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+            </a>
+
+            @if($hasAnyPricedProduct)
+                <!-- Apple-style Segmented Price Mode Toggle -->
+                <div class="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 self-start">
+                    <button type="button" data-global-buyer-mode="retail" class="rounded-xl bg-[#050A24] px-4 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer">
+                        Harga Ecer / Proyek
+                    </button>
+                    <button type="button" data-global-buyer-mode="reseller" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:text-[#050A24] transition cursor-pointer">
+                        Harga Reseller (Jual Lagi)
+                    </button>
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- Search & Category Pills -->

@@ -563,4 +563,47 @@ class MarhabaAppTest extends TestCase
         $detailRes->assertSee('Tanya Harga');
         $detailRes->assertDontSee('id="calc-form"', false);
     }
+
+    public function test_catalogue_generator_and_luxury_bahasa_indonesia_magazine_view(): void
+    {
+        $this->get('/admin/katalog')->assertRedirect('/admin/login');
+
+        $admin = User::query()->where('email', 'admin@karpetmarhaba.com')->firstOrFail();
+
+        $genRes = $this->actingAs($admin)->get('/admin/katalog');
+        $genRes->assertStatus(200);
+        $genRes->assertSee('Generator Katalog Majalah');
+        $genRes->assertSee('Atelier Obsidian');
+        $genRes->assertSee('Buka Katalog Majalah');
+
+        // Default magazine view: cover, Daftar Isi, all seeded product photos, Hubungi Admin, back cover
+        $magRes = $this->get('/katalog/majalah');
+        $magRes->assertStatus(200);
+        $magRes->assertSee('Koleksi Karpet Eksklusif');
+        $magRes->assertSee('Daftar Isi');
+        $magRes->assertSee('Hubungi Admin');
+        $magRes->assertSee('Tanya Harga via WA');
+        $magRes->assertSee('FREE ONGKIR SELURUH INDONESIA');
+
+        foreach (Product::query()->get() as $product) {
+            $magRes->assertSee($product->image_path);
+        }
+
+        // Custom theme, layout, recipient, price_mode=both, and category filter
+        $firstCategory = Product::query()->firstOrFail()->category;
+        $customRes = $this->get('/katalog/majalah?'.http_build_query([
+            'title' => 'Proposal Karpet Masjid Agung',
+            'recipient' => 'DKM Masjid Agung Nusantara',
+            'theme' => 'emerald',
+            'layout' => 'showcase',
+            'price_mode' => 'both',
+            'categories' => [$firstCategory->id],
+        ]));
+        $customRes->assertStatus(200);
+        $customRes->assertSee('Proposal Karpet Masjid Agung');
+        $customRes->assertSee('DKM Masjid Agung Nusantara');
+        $customRes->assertSee('data-theme="emerald"', false);
+        $customRes->assertSee('Ecer:');
+        $customRes->assertSee('Reseller:');
+    }
 }

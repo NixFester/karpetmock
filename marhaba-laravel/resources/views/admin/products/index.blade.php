@@ -4,11 +4,16 @@
 @section('page_title', 'Kelola Produk & Harga Reseller')
 
 @section('content')
-<div class="flex items-center justify-between gap-3">
+<div class="flex flex-wrap items-center justify-between gap-3">
     <p class="text-xs text-slate-600">Atur harga ecer, harga reseller (jual lagi), dan status stok katalog Marhaba Karpet.</p>
-    <a href="{{ route('admin.products.create') }}" class="shrink-0 rounded-full bg-[#0A24B8] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#081C91]">
-        + Tambah Produk
-    </a>
+    <div class="flex items-center gap-2 shrink-0">
+        <a href="{{ route('admin.catalogue.index') }}" class="rounded-full border border-[#C99A3B] bg-[#FDF8EC] px-4 py-2.5 text-xs font-extrabold text-[#7D5711] hover:bg-[#F7EBCF]">
+            Katalog Majalah
+        </a>
+        <a href="{{ route('admin.products.create') }}" class="rounded-full bg-[#0A24B8] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#081C91]">
+            + Tambah Produk
+        </a>
+    </div>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
