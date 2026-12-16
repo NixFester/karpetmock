@@ -7,6 +7,7 @@
     $igUrl = $settings['instagram_url'] ?? 'https://www.instagram.com/tanahabangkarpets/';
     $igHandle = $settings['instagram_handle'] ?? '@tanahabangkarpets';
     $gmapsUrl = $settings['gmaps_embed_url'] ?? '';
+    $hasAnyPricedProduct = $products->contains(fn ($p) => $p->hasPrice());
 
     $storePayload = [
         'whatsapp' => $waNumber,
@@ -21,6 +22,7 @@
         ])->values(),
         'products' => $products->map(fn ($p) => [
             'id' => $p->id,
+            'sku' => $p->sku,
             'name' => $p->name,
             'category_name' => $p->category?->name,
             'badge' => $p->badge,
@@ -29,9 +31,11 @@
             'unit_label' => $p->unitLabel(),
             'calc_mode' => $p->calcMode(),
             'unit_step_m' => $p->unitStepMeters(),
+            'has_price' => $p->hasPrice(),
             'price_retail' => $p->price_retail,
             'price_reseller' => $p->price_reseller,
             'min_reseller_qty' => $p->min_reseller_qty,
+            'wa_inquiry_url' => $p->buildWhatsappInquiryUrl($waNumber),
             'thickness' => $p->thickness,
             'material' => $p->material,
             'origin' => $p->origin,
@@ -223,18 +227,24 @@
         <div>
             <span class="text-[11px] font-bold uppercase tracking-widest text-[#0000FE]">Katalog Resmi • Foto Real Showroom</span>
             <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#050A24] mt-1">Koleksi Karpet Masjid, Kantor &amp; Permadani</h2>
-            <p class="mt-1 text-sm text-slate-500">Geser mode harga untuk membandingkan harga satuan dan <strong class="text-slate-800">Harga Reseller (Jual Lagi)</strong>.</p>
+            @if($hasAnyPricedProduct)
+                <p class="mt-1 text-sm text-slate-500">Geser mode harga untuk membandingkan harga satuan dan <strong class="text-slate-800">Harga Reseller (Jual Lagi)</strong>.</p>
+            @else
+                <p class="mt-1 text-sm text-slate-500">Pilih koleksi karpet favorit Anda lalu klik <strong class="text-slate-800">Tanya Harga via WA</strong> untuk penawaran ecer maupun grosir reseller.</p>
+            @endif
         </div>
 
-        <!-- Apple-style Segmented Price Mode Toggle -->
-        <div class="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 self-start">
-            <button type="button" data-global-buyer-mode="retail" class="rounded-xl bg-[#050A24] px-4 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer">
-                Harga Ecer / Proyek
-            </button>
-            <button type="button" data-global-buyer-mode="reseller" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:text-[#050A24] transition cursor-pointer">
-                Harga Reseller (Jual Lagi)
-            </button>
-        </div>
+        @if($hasAnyPricedProduct)
+            <!-- Apple-style Segmented Price Mode Toggle -->
+            <div class="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 self-start">
+                <button type="button" data-global-buyer-mode="retail" class="rounded-xl bg-[#050A24] px-4 py-2 text-xs font-bold text-white shadow-sm transition cursor-pointer">
+                    Harga Ecer / Proyek
+                </button>
+                <button type="button" data-global-buyer-mode="reseller" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:text-[#050A24] transition cursor-pointer">
+                    Harga Reseller (Jual Lagi)
+                </button>
+            </div>
+        @endif
     </div>
 
     <!-- Search & Category Pills -->
@@ -263,6 +273,7 @@
             <article data-product-card
                      data-category="{{ $product->category?->slug }}"
                      data-search="{{ $product->name }} {{ $product->category?->name }} {{ $product->material }} {{ $product->description }}"
+                     data-has-price="{{ $product->hasPrice() ? '1' : '0' }}"
                      data-price-retail="{{ $product->price_retail }}"
                      data-price-reseller="{{ $product->price_reseller }}"
                      data-unit-label="{{ $product->unitLabel() }}"
@@ -293,23 +304,50 @@
                     </div>
 
                     <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-2.5">
-                        <div>
-                            <span data-card-mode-tag class="inline-block rounded-full border border-[#DDE5FF] bg-[#F0F4FF] px-2 py-0.5 text-[10px] font-bold text-[#0D25C9]">
-                                Harga Eceran / Satuan
-                            </span>
-                            <div data-card-active-price class="mt-1 text-sm sm:text-base font-extrabold text-[#050A24] tracking-tight">
-                                {{ \App\Models\Product::formatRupiah($product->price_retail) }} / {{ $product->unitLabel() }}
+                        @if($product->hasPrice())
+                            <div>
+                                <span data-card-mode-tag class="inline-block rounded-full border border-[#DDE5FF] bg-[#F0F4FF] px-2 py-0.5 text-[10px] font-bold text-[#0D25C9]">
+                                    Harga Eceran / Satuan
+                                </span>
+                                <div data-card-active-price class="mt-1 text-sm sm:text-base font-extrabold text-[#050A24] tracking-tight">
+                                    {{ \App\Models\Product::formatRupiah($product->price_retail) }} / {{ $product->unitLabel() }}
+                                </div>
+                                <div class="text-[10px] text-slate-500">
+                                    Reseller: <strong class="text-slate-700">{{ \App\Models\Product::formatRupiah($product->price_reseller) }}</strong>
+                                </div>
                             </div>
-                            <div class="text-[10px] text-slate-500">
-                                Reseller: <strong class="text-slate-700">{{ \App\Models\Product::formatRupiah($product->price_reseller) }}</strong>
-                            </div>
-                        </div>
 
-                        <button type="button" data-open-calc="{{ $product->id }}"
-                                @disabled($product->stock_status === 'Habis')
-                                class="w-full rounded-xl bg-[#050A24] py-2.5 px-3 text-xs font-bold text-white hover:bg-[#0000FE] disabled:bg-slate-300 transition cursor-pointer">
-                            {{ $product->stock_status === 'Habis' ? 'Stok Habis' : 'Hitung & Buat Nota' }}
-                        </button>
+                            <button type="button" data-open-calc="{{ $product->id }}"
+                                    @disabled($product->stock_status === 'Habis')
+                                    class="w-full rounded-xl bg-[#050A24] py-2.5 px-3 text-xs font-bold text-white hover:bg-[#0000FE] disabled:bg-slate-300 transition cursor-pointer">
+                                {{ $product->stock_status === 'Habis' ? 'Stok Habis' : 'Hitung & Buat Nota' }}
+                            </button>
+                        @else
+                            <div>
+                                <span class="inline-block rounded-full border border-[#DDE5FF] bg-[#F0F4FF] px-2 py-0.5 text-[10px] font-bold text-[#0D25C9]">
+                                    Info Harga &amp; Stok
+                                </span>
+                                <div class="mt-1 text-sm sm:text-base font-extrabold text-[#050A24] tracking-tight">
+                                    Hubungi Admin
+                                </div>
+                                <div class="text-[10px] text-slate-500">
+                                    Tanya harga ecer &amp; reseller via WA
+                                </div>
+                            </div>
+
+                            @if($product->stock_status === 'Habis')
+                                <button type="button" disabled class="w-full rounded-xl bg-slate-300 py-2.5 px-3 text-xs font-bold text-white">
+                                    Stok Habis
+                                </button>
+                            @else
+                                <a href="{{ $product->buildWhatsappInquiryUrl($waNumber) }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="flex w-full items-center justify-center rounded-xl bg-[#168A45] py-2.5 px-3 text-xs font-bold text-white hover:bg-[#116E36] transition">
+                                    Tanya Harga via WA
+                                </a>
+                            @endif
+                        @endif
                     </div>
                 </div>
             </article>

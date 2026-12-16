@@ -238,6 +238,11 @@ function initStorefront() {
                 card.classList.add('hidden');
             }
 
+            const hasPrice = card.getAttribute('data-has-price') !== '0';
+            if (!hasPrice) {
+                return;
+            }
+
             const activePrice = state.buyerType === 'reseller'
                 ? Number(card.getAttribute('data-price-reseller'))
                 : Number(card.getAttribute('data-price-retail'));
@@ -406,8 +411,11 @@ function initStorefront() {
 
         advisorCardsEl.innerHTML = scored
             .map((p) => {
+                const hasPrice = Boolean(p.has_price ?? (Number(p.price_retail) > 0 || Number(p.price_reseller) > 0));
                 const price = state.buyerType === 'reseller' ? p.price_reseller : p.price_retail;
                 const unit = getUnitLabel(p);
+                const fallbackWaMsg = `Halo Admin *Marhaba Karpet* (Binaan Al-Barkat),\nSaya ingin tanya harga & stok produk *${p.name}*${p.sku ? ` (SKU: ${p.sku})` : ''}.`;
+                const waUrl = p.wa_inquiry_url || `https://wa.me/${waNumber}?text=${encodeURIComponent(fallbackWaMsg)}`;
                 return `
                     <div class="card-modern flex flex-col justify-between rounded-2xl p-3.5">
                         <div class="flex items-start gap-3">
@@ -420,12 +428,20 @@ function initStorefront() {
                         </div>
                         <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
                             <div>
-                                <div class="text-sm font-extrabold text-[#050A24]">${formatRupiah(price)} <span class="text-xs font-normal text-slate-500">/ ${unit}</span></div>
+                                ${hasPrice
+                                    ? `<div class="text-sm font-extrabold text-[#050A24]">${formatRupiah(price)} <span class="text-xs font-normal text-slate-500">/ ${unit}</span></div>`
+                                    : `<div class="text-sm font-extrabold text-[#050A24]">Hubungi Admin</div>`
+                                }
                                 <div class="text-[11px] text-emerald-700 font-semibold">Free Ongkir Indonesia</div>
                             </div>
-                            <button type="button" data-open-calc="${p.id}" class="rounded-xl bg-[#050A24] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0000FE] transition cursor-pointer">
-                                Hitung & Pesan
-                            </button>
+                            ${hasPrice
+                                ? `<button type="button" data-open-calc="${p.id}" class="rounded-xl bg-[#050A24] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0000FE] transition cursor-pointer">
+                                    Hitung & Pesan
+                                </button>`
+                                : `<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-[#168A45] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#116E36] transition">
+                                    Tanya Harga via WA
+                                </a>`
+                            }
                         </div>
                     </div>
                 `;
@@ -651,6 +667,8 @@ function initStorefront() {
     function openCalculator(productId) {
         const p = products.find((item) => Number(item.id) === Number(productId));
         if (!p || !calcForm) return;
+        const hasPrice = Boolean(p.has_price ?? (Number(p.price_retail) > 0 || Number(p.price_reseller) > 0));
+        if (!hasPrice) return;
 
         state.calc.product = p;
         state.calc.buyerType = state.buyerType;

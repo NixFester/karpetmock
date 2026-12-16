@@ -20,6 +20,7 @@
         'products' => [
             [
                 'id' => $product->id,
+                'sku' => $product->sku,
                 'name' => $product->name,
                 'category_name' => $product->category?->name,
                 'badge' => $product->badge,
@@ -28,9 +29,11 @@
                 'unit_label' => $product->unitLabel(),
                 'calc_mode' => $product->calcMode(),
                 'unit_step_m' => $product->unitStepMeters(),
+                'has_price' => $product->hasPrice(),
                 'price_retail' => $product->price_retail,
                 'price_reseller' => $product->price_reseller,
                 'min_reseller_qty' => $product->min_reseller_qty,
+                'wa_inquiry_url' => $product->buildWhatsappInquiryUrl($waNumber),
                 'thickness' => $product->thickness,
                 'material' => $product->material,
                 'origin' => $product->origin,
@@ -74,19 +77,28 @@
                 <h1 class="font-display mt-2 text-2xl sm:text-3xl font-extrabold text-[#050A24]">{{ $product->name }}</h1>
                 <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ $product->description }}</p>
 
-                <div class="mt-4 grid grid-cols-2 gap-3">
-                    <div class="rounded-2xl border border-[#DDE5FF] bg-[#F0F4FF] p-3.5">
-                        <div class="text-[11px] font-bold text-[#0D25C9]">Harga Ecer / Satuan</div>
-                        <div class="text-lg font-extrabold text-[#050A24]">{{ \App\Models\Product::formatRupiah($product->price_retail) }} <span class="text-xs font-medium">/ {{ $product->unitLabel() }}</span></div>
+                @if($product->hasPrice())
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <div class="rounded-2xl border border-[#DDE5FF] bg-[#F0F4FF] p-3.5">
+                            <div class="text-[11px] font-bold text-[#0D25C9]">Harga Ecer / Satuan</div>
+                            <div class="text-lg font-extrabold text-[#050A24]">{{ \App\Models\Product::formatRupiah($product->price_retail) }} <span class="text-xs font-medium">/ {{ $product->unitLabel() }}</span></div>
+                        </div>
+                        <div class="rounded-2xl border border-[#EBD6A7] bg-[#FDF8EC] p-3.5">
+                            <div class="text-[11px] font-bold text-[#8B6214]">Harga Reseller (Min. {{ $product->min_reseller_qty }})</div>
+                            <div class="text-lg font-extrabold text-[#6E4B0A]">{{ \App\Models\Product::formatRupiah($product->price_reseller) }} <span class="text-xs font-medium">/ {{ $product->unitLabel() }}</span></div>
+                        </div>
                     </div>
-                    <div class="rounded-2xl border border-[#EBD6A7] bg-[#FDF8EC] p-3.5">
-                        <div class="text-[11px] font-bold text-[#8B6214]">Harga Reseller (Min. {{ $product->min_reseller_qty }})</div>
-                        <div class="text-lg font-extrabold text-[#6E4B0A]">{{ \App\Models\Product::formatRupiah($product->price_reseller) }} <span class="text-xs font-medium">/ {{ $product->unitLabel() }}</span></div>
+                @else
+                    <div class="mt-4 rounded-2xl border border-[#DDE5FF] bg-[#F0F4FF] p-4 space-y-1">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#0D25C9]">Info Harga Ecer &amp; Grosir Reseller</div>
+                        <div class="text-lg font-extrabold text-[#050A24]">Hubungi Admin untuk Harga Terbaik</div>
+                        <p class="text-xs text-slate-600">Konsultasikan kebutuhan ukuran, harga ecer maupun harga khusus reseller (jual lagi), serta promo Free Ongkir Seluruh Indonesia langsung via WhatsApp.</p>
                     </div>
-                </div>
+                @endif
             </div>
 
-            <form id="calc-form" data-embedded-product-id="{{ $product->id }}" class="space-y-4 border-t border-slate-100 pt-4">
+            @if($product->hasPrice())
+                <form id="calc-form" data-embedded-product-id="{{ $product->id }}" class="space-y-4 border-t border-slate-100 pt-4">
                 <input type="hidden" id="calc-product-id" value="{{ $product->id }}" />
                 <div id="calc-unit-price-readout" class="hidden"></div>
 
@@ -182,6 +194,26 @@
                     Buat Nota Harga Fix & Pesan via WhatsApp
                 </button>
             </form>
+            @else
+                <div class="border-t border-slate-100 pt-5 space-y-3">
+                    @if($product->stock_status === 'Habis')
+                        <button type="button" disabled class="w-full rounded-full bg-slate-300 py-3.5 px-5 text-sm font-extrabold text-white">
+                            Stok Habis
+                        </button>
+                    @else
+                        <a href="{{ $product->buildWhatsappInquiryUrl($waNumber) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="flex w-full items-center justify-center rounded-full bg-[#168A45] py-3.5 px-5 text-sm font-extrabold text-white shadow-md hover:bg-[#116E36] transition">
+                            Tanya Harga &amp; Pesan via WhatsApp
+                        </a>
+                    @endif
+                    <a href="{{ route('storefront.index') }}#katalog"
+                       class="flex w-full items-center justify-center rounded-full border border-slate-300 bg-white py-3 px-5 text-xs font-bold text-slate-700 hover:border-[#0A24B8] hover:text-[#0A24B8] transition">
+                        &larr; Lihat Koleksi Karpet Lainnya
+                    </a>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -193,7 +225,11 @@
                     <a href="{{ route('storefront.product', ['product' => $rel->slug]) }}" class="card-modern rounded-2xl p-2.5">
                         <img src="{{ asset($rel->image_path) }}" alt="{{ $rel->name }}" class="aspect-[4/5] w-full rounded-xl object-cover" loading="lazy" />
                         <div class="mt-2 text-xs font-bold text-slate-900 line-clamp-2">{{ $rel->name }}</div>
-                        <div class="mt-1 text-xs font-extrabold text-[#0D25C9]">{{ \App\Models\Product::formatRupiah($rel->price_retail) }} / {{ $rel->unitLabel() }}</div>
+                        @if($rel->hasPrice())
+                            <div class="mt-1 text-xs font-extrabold text-[#0D25C9]">{{ \App\Models\Product::formatRupiah($rel->price_retail) }} / {{ $rel->unitLabel() }}</div>
+                        @else
+                            <div class="mt-1 text-xs font-extrabold text-[#168A45]">Hubungi Admin</div>
+                        @endif
                     </a>
                 @endforeach
             </div>

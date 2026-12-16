@@ -23,14 +23,20 @@
                     </div>
                     <h3 class="mt-0.5 text-sm font-bold text-slate-900 line-clamp-1">{{ $product->name }}</h3>
                     <div class="mt-1 flex flex-wrap gap-3 text-xs">
-                        <span>Ecer: <strong class="text-[#06135E]">{{ \App\Models\Product::formatRupiah($product->price_retail) }}</strong>/{{ $product->unitLabel() }}</span>
-                        <span>Reseller: <strong class="text-[#8B6214]">{{ \App\Models\Product::formatRupiah($product->price_reseller) }}</strong>/{{ $product->unitLabel() }}</span>
+                        @if($product->hasPrice())
+                            <span>Ecer: <strong class="text-[#06135E]">{{ \App\Models\Product::formatRupiah($product->price_retail) }}</strong>/{{ $product->unitLabel() }}</span>
+                            <span>Reseller: <strong class="text-[#8B6214]">{{ \App\Models\Product::formatRupiah($product->price_reseller) }}</strong>/{{ $product->unitLabel() }}</span>
+                        @else
+                            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                                Harga: Hubungi Admin (Tanya via WA)
+                            </span>
+                        @endif
                     </div>
                 </div>
 
                 <div class="mt-2.5 flex items-center gap-2">
                     <a href="{{ route('admin.products.edit', $product) }}" class="rounded-full border border-[#0A24B8] bg-[#EEF2FF] px-3 py-1 text-xs font-bold text-[#0A24B8]">
-                        Ubah Harga / Edit
+                        Edit Produk
                     </a>
                     <a href="{{ route('storefront.product', ['product' => $product->slug]) }}" target="_blank" class="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600">
                         Lihat Web

@@ -152,6 +152,30 @@ class Product extends Model
         return $buyerType === 'reseller' ? $this->price_reseller : $this->price_retail;
     }
 
+    public function hasPrice(): bool
+    {
+        return (int) $this->price_retail > 0 || (int) $this->price_reseller > 0;
+    }
+
+    public function buildWhatsappInquiryUrl(?string $whatsappNumber = null): string
+    {
+        $waNumber = preg_replace('/\D+/', '', $whatsappNumber ?: Setting::getValue('whatsapp_number', '6281380794779'));
+        if ($waNumber === '') {
+            $waNumber = '6281380794779';
+        }
+
+        $lines = [
+            'Halo Admin *Marhaba Karpet* (Binaan Al-Barkat),',
+            'Saya ingin tanya harga & ketersediaan produk berikut:',
+            "- Produk: *{$this->name}* (SKU: {$this->sku})",
+            "- Spesifikasi: {$this->thickness} • {$this->material}",
+            '',
+            'Mohon info harga ecer / reseller serta program Free Ongkir ke lokasi saya.',
+        ];
+
+        return "https://wa.me/{$waNumber}?text=".rawurlencode(implode("\n", $lines));
+    }
+
     public static function unitTypes(): array
     {
         return self::UNIT_TYPES;

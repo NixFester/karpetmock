@@ -470,4 +470,71 @@ class MarhabaAppTest extends TestCase
             'dp_amount' => 500000,
         ]);
     }
+
+    public function test_admin_can_create_and_edit_products_without_prices_and_storefront_shows_whatsapp_inquiry(): void
+    {
+        $admin = User::query()->where('email', 'admin@karpetmarhaba.com')->firstOrFail();
+        $categoryId = Product::query()->firstOrFail()->category_id;
+
+        // 1. Create form renders without price_retail, price_reseller, or min_reseller_qty inputs
+        $createRes = $this->actingAs($admin)->get('/admin/produk/create');
+        $createRes->assertStatus(200);
+        $createRes->assertDontSee('name="price_retail"', false);
+        $createRes->assertDontSee('name="price_reseller"', false);
+        $createRes->assertDontSee('name="min_reseller_qty"', false);
+
+        // 2. Creating a product without price fields succeeds and stores 0
+        $this->actingAs($admin)->post('/admin/produk', [
+            'category_id' => $categoryId,
+            'name' => 'Karpet Masjid Tanpa Harga',
+            'sku' => 'MK-NOPRICE-001',
+            'unit_type' => 'sqm',
+            'thickness' => '15 mm',
+            'material' => 'Polypropylene Turki',
+            'origin' => 'Impor Turki',
+            'stock_status' => 'Tersedia',
+            'description' => 'Produk baru tanpa input harga dari admin.',
+        ])->assertRedirect(route('admin.products.index'));
+
+        $priceless = Product::query()->where('sku', 'MK-NOPRICE-001')->firstOrFail();
+        $this->assertSame(0, $priceless->price_retail);
+        $this->assertSame(0, $priceless->price_reseller);
+        $this->assertFalse($priceless->hasPrice());
+
+        // 3. Updating an existing priced product without price fields preserves its existing prices
+        $priced = Product::query()->where('price_retail', '>', 0)->firstOrFail();
+        $origRetail = $priced->price_retail;
+        $origReseller = $priced->price_reseller;
+
+        $this->actingAs($admin)->put('/admin/produk/'.$priced->slug, [
+            'category_id' => $priced->category_id,
+            'name' => $priced->name,
+            'sku' => $priced->sku,
+            'unit_type' => $priced->unit_type,
+            'thickness' => $priced->thickness,
+            'material' => $priced->material,
+            'origin' => $priced->origin,
+            'stock_status' => $priced->stock_status,
+            'description' => $priced->description,
+        ])->assertRedirect(route('admin.products.index'));
+
+        $priced->refresh();
+        $this->assertSame($origRetail, $priced->price_retail);
+        $this->assertSame($origReseller, $priced->price_reseller);
+
+        // 4. Storefront shows Hubungi Admin & Tanya Harga via WA for priceless product, while preserving priced product
+        $homeRes = $this->get('/');
+        $homeRes->assertStatus(200);
+        $homeRes->assertSee('Karpet Masjid Tanpa Harga');
+        $homeRes->assertSee('Hubungi Admin');
+        $homeRes->assertSee('Tanya Harga via WA');
+        $homeRes->assertSee(Product::formatRupiah($origRetail));
+
+        // 5. Product detail for priceless product shows Hubungi Admin & Tanya Harga without #calc-form
+        $detailRes = $this->get('/produk/'.$priceless->slug);
+        $detailRes->assertStatus(200);
+        $detailRes->assertSee('Hubungi Admin');
+        $detailRes->assertSee('Tanya Harga');
+        $detailRes->assertDontSee('id="calc-form"', false);
+    }
 }

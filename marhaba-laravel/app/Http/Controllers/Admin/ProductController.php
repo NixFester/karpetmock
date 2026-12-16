@@ -109,9 +109,9 @@ class ProductController extends Controller
             'sku' => ['required', 'string', 'max:60', Rule::unique('products', 'sku')->ignore($product?->id)],
             'badge' => ['nullable', 'string', 'max:80'],
             'unit_type' => ['required', Rule::in(Product::unitKeys())],
-            'price_retail' => ['required', 'integer', 'min:100'],
-            'price_reseller' => ['required', 'integer', 'min:100'],
-            'min_reseller_qty' => ['required', 'integer', 'min:1'],
+            'price_retail' => ['nullable', 'integer', 'min:0'],
+            'price_reseller' => ['nullable', 'integer', 'min:0'],
+            'min_reseller_qty' => ['nullable', 'integer', 'min:1'],
             'thickness' => ['required', 'string', 'max:80'],
             'material' => ['required', 'string', 'max:120'],
             'origin' => ['required', 'string', 'max:120'],
@@ -169,9 +169,15 @@ class ProductController extends Controller
             'badge' => trim((string) ($validated['badge'] ?? '')) ?: null,
             'image_path' => $imagePath,
             'unit_type' => $validated['unit_type'],
-            'price_retail' => (int) $validated['price_retail'],
-            'price_reseller' => (int) $validated['price_reseller'],
-            'min_reseller_qty' => (int) $validated['min_reseller_qty'],
+            'price_retail' => array_key_exists('price_retail', $validated) && $validated['price_retail'] !== null
+                ? (int) $validated['price_retail']
+                : ($existing ? (int) $existing->price_retail : 0),
+            'price_reseller' => array_key_exists('price_reseller', $validated) && $validated['price_reseller'] !== null
+                ? (int) $validated['price_reseller']
+                : ($existing ? (int) $existing->price_reseller : 0),
+            'min_reseller_qty' => array_key_exists('min_reseller_qty', $validated) && $validated['min_reseller_qty'] !== null
+                ? (int) $validated['min_reseller_qty']
+                : ($existing ? (int) $existing->min_reseller_qty : 3),
             'thickness' => trim((string) $validated['thickness']),
             'material' => trim((string) $validated['material']),
             'origin' => trim((string) $validated['origin']),
